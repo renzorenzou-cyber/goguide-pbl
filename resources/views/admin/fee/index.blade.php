@@ -12,12 +12,18 @@
         <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-slate-500 hover:text-brand-blue">
             <i class="fa-solid fa-arrow-left mr-1"></i> Dashboard admin
         </a>
-                <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Rekap Fee Guide</h1>
-            <a href="{{ route('admin.bbm.index') }}" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold hover:border-brand-orange hover:text-brand-orange">
-                Catatan BBM
-            </a>
-        </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Rekap Fee Guide</h1>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('admin.fee.pdf', array_filter(['status' => $tab, 'guide' => $filterGuide?->id_guide, 'q' => request('q')])) }}"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-darkBlue text-white text-sm font-bold">
+            <i class="fa-solid fa-file-pdf"></i> Unduh PDF
+        </a>
+        <a href="{{ route('admin.bbm.index') }}" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold hover:border-brand-orange hover:text-brand-orange">
+            Catatan BBM
+        </a>
+    </div>
+</div>
         <p class="text-sm text-slate-500 mt-1">Fee dihitung dari booking yang sudah selesai. Tandai sudah dibayar setelah fee ditransfer ke guide.</p>
 
         @include('admin.partials.flash')

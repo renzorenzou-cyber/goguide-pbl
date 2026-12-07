@@ -6,7 +6,15 @@
 
 {{-- HERO --}}
 <section class="relative overflow-hidden py-16 lg:py-24" style="background: linear-gradient(135deg, #133961 0%, #1e5288 100%);">
-    <div class="absolute inset-0 bg-cover bg-center opacity-40" style="background-image: url('{{ asset('images/cta.jpg') }}');"></div>
+    @php
+    $fotoHero = ['images/cta.jpg', 'images/hero.jpg', 'images/tours/uluwatu.jpg', 'images/tours/canggu.jpg', 'images/tours/kuta.jpg'];
+@endphp
+<div id="hero-slides" class="absolute inset-0" data-interval="5000" aria-hidden="true">
+    @foreach($fotoHero as $i => $foto)
+        <div class="hero-slide absolute inset-0 bg-cover bg-center"
+             style="background-image: url('{{ asset($foto) }}'); opacity: {{ $i === 0 ? '.4' : '0' }}; transition: opacity 1.2s ease-in-out;"></div>
+    @endforeach
+</div>
     <div class="relative z-10 max-w-3xl mx-auto px-4 text-center">
         <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-100 text-brand-orange text-xs font-bold">
             <i class="fa-solid fa-star"></i> Guide Lokal Terpercaya di Bali
@@ -22,9 +30,11 @@
             <div class="bg-white p-2 rounded-2xl shadow-xl flex flex-col sm:flex-row gap-2">
                 <div class="flex-1 flex items-center px-3 py-2 bg-slate-50 rounded-xl border border-slate-200/60">
                     <i class="fa-solid fa-location-dot text-brand-orange text-lg mr-3"></i>
-                    <input type="text" name="q" value="{{ request('q') }}"
-                           placeholder="Cari paket atau objek wisata (Gunung Batur, Ubud...)"
-                           class="w-full bg-transparent border-none focus:ring-0 text-slate-800 text-sm focus:outline-none placeholder-slate-400 font-medium p-0">
+                    <input type="text" name="q" id="cari-hero" value="{{ request('q') }}"
+                         placeholder="Cari paket atau objek wisata"
+                         data-contoh='["Gunung Batur", "Ubud", "Nusa Penida", "Sunrise Trekking", "Air Terjun", "Lovina"]'
+                         aria-label="Cari paket atau objek wisata"
+                         class="w-full bg-transparent border-none focus:ring-0 text-slate-800 text-sm focus:outline-none placeholder-slate-400 font-medium p-0">
                 </div>
                 <button type="submit" class="px-6 py-3 bg-brand-blue hover:bg-brand-darkBlue text-white font-bold rounded-xl text-sm">
                     <i class="fa-solid fa-magnifying-glass mr-1"></i> Search
@@ -179,5 +189,58 @@
         {{-- Tambahkan nomor WhatsApp admin di sini bila sudah ada --}}
     </div>
 </section>
+<script>
+(function () {
+    // ---- Slideshow hero ----
+var wadah = document.getElementById('hero-slides');
+var kurangiGerakHero = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (wadah && !kurangiGerakHero) {
+    var slide = wadah.querySelectorAll('.hero-slide');
+    if (slide.length > 1) {
+        var idx = 0, jeda = parseInt(wadah.dataset.interval, 10) || 5000;
+        setInterval(function () {
+            slide[idx].style.opacity = '0';
+            idx = (idx + 1) % slide.length;
+            slide[idx].style.opacity = '.4';
+        }, jeda);
+    }
+}
+    var input = document.getElementById('cari-hero');
+    if (!input) return;
+
+    var kata;
+    try { kata = JSON.parse(input.dataset.contoh || '[]'); } catch (e) { kata = []; }
+    var kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!kata.length || kurangiGerak) return;
+
+    var awal = input.getAttribute('placeholder');
+    var k = 0, h = 0, hapus = false, timer;
+
+    function tulis(teks) { input.setAttribute('placeholder', teks); }
+
+    function langkah() {
+        var sekarang = kata[k];
+        if (!hapus) {
+            h++;
+            tulis('Cari ' + sekarang.slice(0, h));
+            if (h === sekarang.length) { hapus = true; timer = setTimeout(langkah, 1500); return; }
+            timer = setTimeout(langkah, 90);
+        } else {
+            h--;
+            tulis('Cari ' + sekarang.slice(0, h));
+            if (h === 0) { hapus = false; k = (k + 1) % kata.length; timer = setTimeout(langkah, 400); return; }
+            timer = setTimeout(langkah, 45);
+        }
+    }
+
+    // Berhenti saat user klik kolom, lanjut lagi kalau kolom kosong saat ditinggal
+    input.addEventListener('focus', function () { clearTimeout(timer); tulis(awal); });
+    input.addEventListener('blur', function () {
+        if (!input.value) { h = 0; hapus = false; timer = setTimeout(langkah, 400); }
+    });
+
+    langkah();
+})();
+</script>
 
 @endsection

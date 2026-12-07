@@ -22,8 +22,6 @@ use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Admin\FeeAdminController;
 use App\Http\Controllers\Admin\BbmAdminController;
 use App\Http\Controllers\UlasanController;
-
-
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/paket/{paket}', [PaketController::class, 'show'])->name('paket.show');
 Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
@@ -80,6 +78,7 @@ Route::post('guide/{id}/tolak',      [GuideVerifikasiController::class, 'tolak']
 
         // --- Fee guide ---
     Route::get('fee',             [FeeAdminController::class, 'index'])->name('fee.index');
+    Route::get('fee/pdf',         [FeeAdminController::class, 'pdf'])->name('fee.pdf');
     Route::post('fee/{id}/bayar', [FeeAdminController::class, 'bayar'])->name('fee.pay');
 
         // --- Catatan BBM ---
