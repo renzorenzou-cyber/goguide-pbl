@@ -33,11 +33,11 @@
                 </div>
                 <div>
                     <label for="jam_mulai" class="{{ $lbl }}">Jam mulai layanan</label>
-                    <input id="jam_mulai" name="jam_mulai" type="time" required value="{{ old('jam_mulai', $jamMulai) }}" class="{{ $in }}">
+                     @include('partials.pilih-jam', ['id' => 'jam_mulai', 'name' => 'jam_mulai', 'nilai' => old('jam_mulai', $jamMulai), 'class' => $in])
                 </div>
                 <div>
                     <label for="jam_selesai" class="{{ $lbl }}">Jam selesai layanan</label>
-                    <input id="jam_selesai" name="jam_selesai" type="time" required value="{{ old('jam_selesai', $jamSelesai) }}" class="{{ $in }}">
+                                        @include('partials.pilih-jam', ['id' => 'jam_selesai', 'name' => 'jam_selesai', 'nilai' => old('jam_selesai', $jamSelesai), 'class' => $in])
                 </div>
                 <div class="sm:col-span-2 lg:col-span-4">
                     <label for="keterangan" class="{{ $lbl }}">Catatan (opsional)</label>

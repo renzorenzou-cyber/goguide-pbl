@@ -31,6 +31,43 @@
                 </div>
             @endif
 
+                        {{-- Info paket dan fee guide --}}
+            @if ($pakets->isNotEmpty())
+                <div class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-7">
+                    <h2 class="font-bold text-slate-900">Paket dan fee guide</h2>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Fee dihitung dari persentase harga paket untuk tiap peserta. Fee satu tour = fee per peserta &times; jumlah peserta.
+                        Setelah akunmu disetujui, kamu memilih paket mana yang ingin kamu tangani.
+                    </p>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="text-xs uppercase text-slate-500 border-b border-slate-100">
+                                <tr>
+                                    <th class="text-left py-2 pr-4">Paket</th>
+                                    <th class="text-left py-2 pr-4">Durasi</th>
+                                    <th class="text-right py-2 pr-4">Harga / peserta</th>
+                                    <th class="text-right py-2 pr-4">Fee guide</th>
+                                    <th class="text-right py-2">Fee / peserta</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($pakets as $p)
+                                    <tr>
+                                        <td class="py-2.5 pr-4 font-semibold text-slate-800">{{ $p->nama_paket }}</td>
+                                        <td class="py-2.5 pr-4 text-slate-600 whitespace-nowrap">{{ $p->durasi }}</td>
+                                        <td class="py-2.5 pr-4 text-right whitespace-nowrap">Rp {{ number_format($p->harga_paket, 0, ',', '.') }}</td>
+                                        <td class="py-2.5 pr-4 text-right">{{ $p->persen_fee_guide ? $p->persen_fee_guide . '%' : '-' }}</td>
+                                        <td class="py-2.5 text-right font-extrabold text-emerald-700 whitespace-nowrap">
+                                            {{ $p->persen_fee_guide ? 'Rp ' . number_format($p->feePerPeserta(), 0, ',', '.') : 'Belum diatur' }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @endif
+
             <form method="POST" action="{{ route('guide.daftar.store') }}" enctype="multipart/form-data"
                   class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6">
                 @csrf

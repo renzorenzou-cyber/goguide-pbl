@@ -40,11 +40,24 @@ class GuideController extends Controller
             404
         );
 
-        $guide->load(['user', 'bahasa', 'paket']);
+                $guide->load(['user', 'bahasa', 'paket']);
+
+                // Ulasan wisatawan: 12 terbaru untuk slider di halaman guide
+        $ulasan = $guide->ulasan()
+            ->with('wisatawan')
+            ->latest()
+            ->orderByDesc('id_ulasan')
+            ->limit(12)
+            ->get();
+
+        $ringkasUlasan = [
+            'jumlah' => $guide->ulasan()->count(),
+            'rata'   => (float) $guide->ulasan()->avg('rating'),
+        ];
 
         // 30 tanggal terdekat yang tersedia (jadwal Tersedia dan belum dipesan)
         $tanggalTersedia = $guide->tanggalTersedia(30);
 
-        return view('guides.show', compact('guide', 'tanggalTersedia'));
+                return view('guides.show', compact('guide', 'tanggalTersedia', 'ulasan', 'ringkasUlasan'));
     }
 }

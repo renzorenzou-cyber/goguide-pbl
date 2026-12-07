@@ -28,6 +28,11 @@
                                 Rp {{ number_format($p->harga_paket, 0, ',', '.') }} / peserta
                                 @if($p->durasi) &middot; {{ $p->durasi }} @endif
                             </span>
+                                 @if($p->persen_fee_guide > 0)
+                                <span class="block text-xs font-bold text-emerald-700 mt-1">
+                                    Fee kamu Rp {{ number_format($p->feePerPeserta(), 0, ',', '.') }} / peserta ({{ $p->persen_fee_guide }}%)
+                                </span>
+                            @endif
                             @if($p->objek->isNotEmpty())
                                 <span class="block text-xs text-slate-400 mt-1">{{ $p->objek->pluck('nama_objek')->take(3)->implode(', ') }}</span>
                             @endif

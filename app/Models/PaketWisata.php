@@ -36,6 +36,69 @@ class PaketWisata extends Model
             ->wherePivot('status', 'Aktif');
     }
 
+        /** Durasi paket dalam menit, dibaca dari teks seperti "8 jam" atau "2,5 jam". */
+    public function durasiMenit(): int
+    {
+        if (! preg_match('/\d+(?:[.,]\d+)?/', (string) $this->durasi, $m)) {
+            return 0;
+        }
+
+        return (int) round((float) str_replace(',', '.', $m[0]) * 60);
+    }
+
+    /** Fee guide per peserta (harga paket x persentase fee). */
+    public function feePerPeserta(): int
+    {
+        return (int) round($this->harga_paket * $this->persen_fee_guide / 100);
+    }
+
+    /** 90 menjadi "1 jam 30 menit". */
+    public static function labelMenit(int $menit): string
+    {
+        $jam  = intdiv($menit, 60);
+        $sisa = $menit % 60;
+
+        return trim(($jam ? "{$jam} jam" : '') . ($jam && $sisa ? ' ' : '') . ($sisa ? "{$sisa} menit" : '')) ?: '0 menit';
+    }
+
+    /**
+     * Rencana waktu per objek, dimulai dari $jamMulai ("08:00").
+     * Lama di lokasi diambil dari detail paket. Sisa durasi paket (perjalanan dan istirahat)
+     * dibagi rata sebagai jeda antar objek, sehingga objek terakhir selesai sekitar estimasi selesai tour.
+     * Semua jam adalah perkiraan.
+     */
+    public function rencanaKunjungan(string $jamMulai = '08:00'): array
+    {
+        $fmt = fn (int $menit) => sprintf('%02d:%02d', intdiv($menit, 60) % 24, $menit % 60);
+
+        [$h, $mnt] = array_map('intval', explode(':', substr($jamMulai, 0, 5)) + [0, 0]);
+        $mulai     = $h * 60 + $mnt;
+
+        $objek    = $this->objek;
+        $n        = $objek->count();
+        $total    = $this->durasiMenit();
+        $dilokasi = (int) $objek->sum(fn ($o) => (int) $o->pivot->durasi_kunjungan);
+        $jeda     = $n > 1 ? intdiv(max(0, $total - $dilokasi), $n - 1) : 0;
+
+        $stops     = [];
+        $t         = $mulai;
+        $akhirStop = $mulai;
+        foreach ($objek as $o) {
+            $lama      = max(0, (int) $o->pivot->durasi_kunjungan);
+            $stops[]   = ['objek' => $o, 'tiba' => $fmt($t), 'selesai' => $fmt($t + $lama), 'lama' => $lama];
+            $akhirStop = $t + $lama;
+            $t         = $akhirStop + $jeda;
+        }
+
+        return [
+            'stops'   => $stops,
+            'jeda'    => $jeda,
+            'mulai'   => $fmt($mulai),
+            'selesai' => $fmt(max($mulai + $total, $akhirStop)),
+            'total'   => $total,
+        ];
+    }
+
     public function booking()
     {
         return $this->hasMany(Booking::class, 'id_paket', 'id_paket');

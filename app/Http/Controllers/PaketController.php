@@ -67,7 +67,8 @@ class PaketController extends Controller
                     : [false, 'Guide tersebut tidak menangani paket ini.'];
             }
         }
+                $rencana = $paket->rencanaKunjungan(config('goguide.jam_mulai_default', '08:00'));
 
-        return view('paket.show', compact('paket', 'guides', 'hasil', 'guidePilihan'));
+                return view('paket.show', compact('paket', 'guides', 'hasil', 'guidePilihan', 'rencana'));  
     }
 }

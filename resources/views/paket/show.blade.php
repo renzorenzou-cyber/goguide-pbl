@@ -27,25 +27,46 @@
                 <p class="text-sm text-slate-500 mt-1"><i class="fa-regular fa-clock mr-1"></i> {{ $paket->durasi }}</p>
                 <p class="text-slate-600 mt-4">{{ $paket->deskripsi }}</p>
 
-                <h2 class="font-bold text-lg text-slate-900 mt-8">Objek wisata yang dikunjungi</h2>
-                <div class="mt-3 space-y-3">
-                    @foreach($paket->objek as $o)
-                        <div class="bg-white rounded-xl border border-slate-100 p-4 flex gap-4">
-                            <div class="w-9 h-9 rounded-full bg-brand-blue text-white flex items-center justify-center text-sm font-extrabold shrink-0">
-                                {{ $loop->iteration }}
+                                <h2 class="font-bold text-lg text-slate-900 mt-8">Rencana perjalanan</h2>
+                <p class="text-sm text-slate-500 mt-1">
+                    Mulai {{ str_replace(':', '.', $rencana['mulai']) }} &middot; durasi {{ $paket->durasi }} &middot; perkiraan selesai {{ str_replace(':', '.', $rencana['selesai']) }}
+                </p>
+                <p class="text-xs text-slate-400">Jam mulai bawaan, bisa diatur saat booking. Jam di bawah adalah perkiraan.</p>
+
+                <ol class="mt-4">
+                    @foreach($rencana['stops'] as $s)
+                        @php $o = $s['objek']; @endphp
+                        <li>
+                            <div class="bg-white rounded-xl border border-slate-100 p-4 flex gap-4">
+                                <div class="w-9 h-9 rounded-full bg-brand-blue text-white flex items-center justify-center text-sm font-extrabold shrink-0">
+                                    {{ $loop->iteration }}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                        <span class="text-sm font-extrabold text-brand-blue">
+                                            {{ str_replace(':', '.', $s['tiba']) }} &ndash; {{ str_replace(':', '.', $s['selesai']) }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">
+                                            <i class="fa-regular fa-clock"></i> Di lokasi {{ \App\Models\PaketWisata::labelMenit($s['lama']) }}
+                                        </span>
+                                    </div>
+                                    <p class="font-bold text-slate-900 mt-1">{{ $o->nama_objek }}</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">
+                                        {{ $o->kategori->nama_kategori }} &middot; {{ $o->area->nama_area }}, {{ $o->area->kabupaten }}
+                                    </p>
+                                    @if($o->deskripsi)
+                                        <p class="text-sm text-slate-600 mt-1">{{ $o->deskripsi }}</p>
+                                    @endif
+                                </div>
                             </div>
-                            <div>
-                                <p class="font-bold text-slate-900">{{ $o->nama_objek }}</p>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    {{ $o->kategori->nama_kategori }} &middot; {{ $o->area->nama_area }}, {{ $o->area->kabupaten }}
+                            @if(! $loop->last && $rencana['jeda'] > 0)
+                                <p class="ml-8 pl-5 border-l-2 border-dashed border-slate-200 py-2 text-xs text-slate-400">
+                                    <i class="fa-solid fa-route mr-1"></i> Perjalanan dan istirahat &plusmn; {{ \App\Models\PaketWisata::labelMenit($rencana['jeda']) }}
                                 </p>
-                                @if($o->deskripsi)
-                                    <p class="text-sm text-slate-600 mt-1">{{ $o->deskripsi }}</p>
-                                @endif
-                            </div>
-                        </div>
+                            @endif
+                        </li>
                     @endforeach
-                </div>
+                </ol>
             </div>
 
             {{-- Ringkasan harga --}}
