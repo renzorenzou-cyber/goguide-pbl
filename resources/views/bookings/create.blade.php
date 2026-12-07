@@ -40,7 +40,7 @@
                     <div class="grid sm:grid-cols-2 gap-5">
                         <div>
                             <label for="jam_mulai" class="{{ $lbl }}">Jam mulai tour</label>
-                            <input id="jam_mulai" name="jam_mulai" type="time" required class="{{ $in }}" value="{{ $jamDefault }}">
+                             @include('partials.pilih-jam', ['id' => 'jam_mulai', 'name' => 'jam_mulai', 'nilai' => $jamDefault, 'class' => $in])
                             <p class="mt-1 text-xs text-slate-500">Estimasi selesai: <span id="estimasi" class="font-bold text-slate-700">-</span></p>
                         </div>
                         <div>

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Models\PaketWisata;
 
 class RegistrasiController extends Controller
 {
@@ -19,9 +20,10 @@ class RegistrasiController extends Controller
 
     public function create()
     {
-        return view('guide.daftar', [
+                return view('guide.daftar', [
             'bahasas' => Bahasa::orderBy('nama_bahasa')->get(),
             'tingkat' => self::TINGKAT,
+            'pakets'  => PaketWisata::aktif()->orderBy('nama_paket')->get(),
         ]);
     }
 

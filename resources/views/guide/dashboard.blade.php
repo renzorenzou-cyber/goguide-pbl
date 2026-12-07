@@ -201,7 +201,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @forelse($riwayat as $b)
+                                                @forelse($riwayat as $b)
                             <tr>
                                 <td class="px-5 py-3 whitespace-nowrap">{{ $b->tanggal_booking->format('d M Y') }}</td>
                                 <td class="px-5 py-3">{{ $b->paket->nama_paket }}</td>
@@ -209,14 +209,17 @@
                                 <td class="px-5 py-3 text-center">{{ $b->jumlah_peserta }}</td>
                                 <td class="px-5 py-3 text-center">@include('partials.badge-status', ['status' => $b->status])</td>
                                 <td class="px-5 py-3 text-right whitespace-nowrap">
-                                 @if ($b->status === 'selesai')
-                                 <span class="font-semibold">Rp {{ number_format($b->fee_guide, 0, ',', '.') }}</span>
-                                 <p class="text-[11px] font-bold {{ $b->status_bayar_guide === 'sudah' ? 'text-green-600' : 'text-yellow-600' }}">
-                                 {{ $b->status_bayar_guide === 'sudah' ? 'Sudah dibayar' : 'Belum dibayar' }}
-                                </p>
-                                 @else
-                                 <span class="text-slate-400">-</span>
-                                 @endif
+                                    @if ($b->status === 'selesai')
+                                        <span class="font-semibold">Rp {{ number_format($b->fee_guide, 0, ',', '.') }}</span>
+                                        <p class="text-[11px] font-bold {{ $b->status_bayar_guide === 'sudah' ? 'text-green-600' : 'text-yellow-600' }}">
+                                            {{ $b->status_bayar_guide === 'sudah' ? 'Sudah dibayar' : 'Belum dibayar' }}
+                                        </p>
+                                    @elseif ($b->status === 'dikonfirmasi')
+                                        <span class="font-semibold">Rp {{ number_format($b->fee_guide, 0, ',', '.') }}</span>
+                                        <p class="text-[11px] font-bold text-sky-600">Menunggu tour selesai</p>
+                                    @else
+                                        <span class="text-slate-400">-</span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
