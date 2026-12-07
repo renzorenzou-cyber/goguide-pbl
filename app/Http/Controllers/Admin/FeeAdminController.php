@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Guide;
 use App\Models\Notifikasi;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class FeeAdminController extends Controller
 {
@@ -45,6 +46,33 @@ class FeeAdminController extends Controller
 
         return view('admin.fee.index', compact('tab', 'ringkas', 'perGuide', 'bookings', 'filterGuide'));
     }
+    /** Unduh rekap fee sebagai PDF, mengikuti tab dan filter yang sedang dibuka. */
+public function pdf(Request $request)
+{
+    $tab = $request->query('status') === 'sudah' ? 'sudah' : 'belum';
+    $filterGuide = $request->filled('guide') ? Guide::find($request->query('guide')) : null;
+
+    $bookings = Booking::with(['guide', 'paket'])
+        ->where('status', 'selesai')
+        ->where('status_bayar_guide', $tab)
+        ->when($filterGuide, fn ($q) => $q->where('id_guide', $filterGuide->id_guide))
+        ->when($request->q, fn ($q, $kw) => $q->where('kode_booking', 'like', "%{$kw}%"))
+        ->orderBy('id_guide')
+        ->orderByDesc('tanggal_booking')
+        ->get();
+
+    $totalFee = $bookings->sum('fee_guide');
+
+    $perGuide = $bookings->groupBy('id_guide')->map(fn ($g) => [
+        'nama'   => $g->first()->guide?->nama_guide ?? 'Guide #' . $g->first()->id_guide,
+        'jumlah' => $g->count(),
+        'total'  => $g->sum('fee_guide'),
+    ])->sortByDesc('total')->values();
+
+    return Pdf::loadView('pdf.fee', compact('bookings', 'perGuide', 'totalFee', 'tab', 'filterGuide'))
+        ->setPaper('a4', 'landscape')
+        ->download('rekap-fee-' . $tab . '-' . now()->format('Ymd') . '.pdf');
+}
 
     /** Tandai fee satu booking sudah dibayarkan ke guide. */
     public function bayar(Request $request, $id)
