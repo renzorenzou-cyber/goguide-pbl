@@ -22,6 +22,9 @@ use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Admin\FeeAdminController;
 use App\Http\Controllers\Admin\BbmAdminController;
 use App\Http\Controllers\UlasanController;
+use App\Http\Controllers\Admin\LaporanAdminController;
+
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/paket/{paket}', [PaketController::class, 'show'])->name('paket.show');
 Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
@@ -80,6 +83,11 @@ Route::post('guide/{id}/tolak',      [GuideVerifikasiController::class, 'tolak']
     Route::get('fee',             [FeeAdminController::class, 'index'])->name('fee.index');
     Route::get('fee/pdf',         [FeeAdminController::class, 'pdf'])->name('fee.pdf');
     Route::post('fee/{id}/bayar', [FeeAdminController::class, 'bayar'])->name('fee.pay');
+
+        // --- Laporan ---
+    Route::get('laporan',     [LaporanAdminController::class, 'index'])->name('laporan.index');
+    Route::get('laporan/pdf', [LaporanAdminController::class, 'pdf'])->name('laporan.pdf');
+    Route::get('laporan/csv', [LaporanAdminController::class, 'csv'])->name('laporan.csv');
 
         // --- Catatan BBM ---
     Route::get('bbm',         [BbmAdminController::class, 'index'])->name('bbm.index');

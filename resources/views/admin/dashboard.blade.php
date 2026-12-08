@@ -39,12 +39,38 @@
 
         <div class="grid sm:grid-cols-2 gap-4 mt-4">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-                <p class="text-xs text-slate-500">Pembayaran masuk (sudah bayar dan dikonfirmasi)</p>
+                <p class="text-xs text-slate-500">Total pembayaran masuk (seluruh waktu, sudah bayar dan dikonfirmasi)</p>
                 <p class="text-2xl font-extrabold text-green-600 mt-1">Rp {{ number_format($stat['pemasukan'], 0, ',', '.') }}</p>
             </div>
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
                 <p class="text-xs text-slate-500">Menunggu approve pembayaran</p>
                 <p class="text-2xl font-extrabold text-yellow-500 mt-1">{{ $stat['perlu_approve'] }}</p>
+            </div>
+        </div>
+
+                {{-- Ringkasan bulan ini --}}
+        <div class="mt-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-bold text-slate-900">Ringkasan {{ now()->locale('id')->translatedFormat('F Y') }}</h2>
+                <a href="{{ route('admin.laporan.index') }}" class="text-xs font-bold text-brand-orange hover:underline">Lihat laporan lengkap</a>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500">Tour selesai bulan ini</p>
+                    <p class="text-2xl font-extrabold text-brand-blue mt-1">{{ $bulan['tour'] }}</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500">Pemasukan bulan ini</p>
+                    <p class="text-xl font-extrabold text-green-600 mt-1">Rp {{ number_format($bulan['pemasukan'], 0, ',', '.') }}</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500">Fee guide + BBM</p>
+                    <p class="text-xl font-extrabold text-brand-orange mt-1">Rp {{ number_format($bulan['fee'] + $bulan['bbm'], 0, ',', '.') }}</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500">Sisa untuk pengelola</p>
+                    <p class="text-xl font-extrabold {{ $bulan['sisa'] < 0 ? 'text-red-600' : 'text-slate-900' }} mt-1">Rp {{ number_format($bulan['sisa'], 0, ',', '.') }}</p>
+                </div>
             </div>
         </div>
 
@@ -61,6 +87,7 @@
                         'KELOLA BOOKING' . ($stat['perlu_approve'] ? ' (' . $stat['perlu_approve'] . ' perlu verifikasi)' : '')],
                     ['fa-hand-holding-dollar', 'Fee guide', 'Rekap fee tour selesai dan tandai sudah dibayar ke guide', route('admin.fee.index'), 'REKAP FEE'],   {{-- <== BARU --}}
                 ] as [$ikon, $judul, $isi, $url, $label])
+                    
                 
                     <a href="{{ $url }}" class="block bg-white rounded-2xl p-5 border border-slate-200 hover:border-brand-orange hover:shadow-md transition">
                         <div class="w-10 h-10 rounded-xl bg-orange-50 text-brand-orange flex items-center justify-center mb-3">

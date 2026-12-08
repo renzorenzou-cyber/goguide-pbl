@@ -74,6 +74,33 @@ public function pdf(Request $request)
         ->download('rekap-fee-' . $tab . '-' . now()->format('Ymd') . '.pdf');
 }
 
+        /** Unduh rekap fee sebagai PDF (mengikuti tab, filter guide, dan pencarian di halaman). */
+    public function pdf(Request $request)
+    {
+        $tab = $request->query('status') === 'sudah' ? 'sudah' : 'belum';
+        $filterGuide = $request->filled('guide') ? Guide::find($request->query('guide')) : null;
+
+        $bookings = Booking::with(['guide', 'paket'])
+            ->where('status', 'selesai')
+            ->where('status_bayar_guide', $tab)
+            ->when($filterGuide, fn ($q) => $q->where('id_guide', $filterGuide->id_guide))
+            ->when($request->q, fn ($q, $kw) => $q->where('kode_booking', 'like', "%{$kw}%"))
+            ->orderByDesc('tanggal_booking')
+            ->get();
+
+        $perGuide = $bookings->groupBy('id_guide')->map(fn ($grup) => [
+            'nama'   => $grup->first()->guide?->nama_guide ?? 'Guide #' . $grup->first()->id_guide,
+            'jumlah' => $grup->count(),
+            'total'  => (int) $grup->sum('fee_guide'),
+        ])->sortByDesc('total')->values();
+
+        $totalFee = (int) $bookings->sum('fee_guide');
+
+        return Pdf::loadView('pdf.fee', compact('tab', 'filterGuide', 'perGuide', 'totalFee', 'bookings'))
+            ->setPaper('a4', 'portrait')
+            ->download('rekap-fee-guide-' . $tab . '-' . now()->format('Ymd-His') . '.pdf');
+    }
+
     /** Tandai fee satu booking sudah dibayarkan ke guide. */
     public function bayar(Request $request, $id)
     {
