@@ -36,6 +36,14 @@ class PaketWisata extends Model
             ->wherePivot('status', 'Aktif');
     }
 
+ /** Foto galeri yang diunggah admin (di luar foto cover). */
+    public function galeri()
+    {
+        return $this->hasMany(PaketFoto::class, 'id_paket', 'id_paket')
+            ->orderBy('urutan')
+            ->orderBy('id_foto');
+    }
+
         /** Durasi paket dalam menit, dibaca dari teks seperti "8 jam" atau "2,5 jam". */
     public function durasiMenit(): int
     {

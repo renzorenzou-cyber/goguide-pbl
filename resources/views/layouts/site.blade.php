@@ -33,7 +33,8 @@
 
   {{-- NAVBAR --}}
 <style>
-    .gg-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-bottom: 1px solid #f1f5f9; }
+    .gg-sticky { position: sticky; top: 0; z-index: 40; }
+    .gg-header { position: relative; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-bottom: 1px solid #f1f5f9; }
     .gg-bar { max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
     .gg-logo { display: flex; align-items: center; order: 1; }
     .gg-nav { order: 3; width: 100%; display: flex; justify-content: center; gap: 24px; padding-bottom: 4px; }
@@ -47,12 +48,24 @@
     .gg-btn-orange { padding: 8px 18px; border-radius: 12px; background: #f26522; color: #fff !important; font-weight: 700; text-decoration: none; box-shadow: 0 4px 10px rgba(242,101,34,.25); }
     .gg-btn-orange:hover { background: #ea580c; }
 
+    /* Lonceng notifikasi: kuning dan bergetar tiap detik bila ada yang belum dibaca */
+    .gg-bell i { display: inline-block; transform-origin: top center; }
+    .gg-bell-on i { color: #f59e0b; animation: ggBellShake 1s ease-in-out infinite; }
+    @keyframes ggBellShake {
+        0%, 50%, 100% { transform: rotate(0); }
+        10% { transform: rotate(16deg); }
+        20% { transform: rotate(-14deg); }
+        30% { transform: rotate(10deg); }
+        40% { transform: rotate(-8deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .gg-bell-on i { animation: none; } }
+
     @media (min-width: 768px) {
         .gg-bar { flex-wrap: nowrap; height: 80px; padding-top: 0; padding-bottom: 0; }
         .gg-nav { order: 2; width: auto; padding-bottom: 0; gap: 32px; }
         .gg-actions { order: 3; margin-left: 0; }
     }
-        html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+        html { scroll-behavior: smooth; scroll-padding-top: 160px; }
 
     /* ===== Menu bar tebal ===== */
             .gg-menubar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px;
@@ -82,6 +95,7 @@
 </style>
 
 
+<div class="gg-sticky">
 <header class="gg-header">
     <div class="gg-bar">
 
@@ -106,7 +120,7 @@
         <a href="{{ route('ulasan.index') }}" class="gg-link">Ulasan Saya</a>
 @endif
 @php $notifBelumDibaca = \App\Models\Notifikasi::where('id_user', auth()->id())->where('dibaca', false)->count(); @endphp
-<a href="{{ route('notifikasi.index') }}" class="gg-link" style="position:relative;" aria-label="Notifikasi{{ $notifBelumDibaca ? ', ' . $notifBelumDibaca . ' belum dibaca' : '' }}">
+<a href="{{ route('notifikasi.index') }}" class="gg-link gg-bell {{ $notifBelumDibaca > 0 ? 'gg-bell-on' : '' }}" style="position:relative;" aria-label="Notifikasi{{ $notifBelumDibaca ? ', ' . $notifBelumDibaca . ' belum dibaca' : '' }}">
     <i class="fa-solid fa-bell"></i>
     @if ($notifBelumDibaca > 0)
         <span style="position:absolute; top:-8px; right:-10px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#f26522; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">{{ $notifBelumDibaca > 99 ? '99+' : $notifBelumDibaca }}</span>
@@ -139,6 +153,7 @@
 @if(! $__env->hasSection('own_menubar'))
     @include('partials.menubar')
 @endif
+</div>
     {{-- ISI HALAMAN --}}
     @yield('content')
 

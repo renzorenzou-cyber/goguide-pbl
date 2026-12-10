@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ObjekWisata;
+use App\Models\PaketFoto;
 use App\Models\PaketWisata;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,9 @@ class PaketAdminController extends Controller
 {
     /** Foto disimpan di public/images/paket supaya cocok dengan PaketWisata::foto_url (pakai public_path). */
     private const FOLDER_FOTO = 'images/paket';
+
+    /** Jumlah maksimal foto galeri per paket (di luar foto cover). */
+    private const MAKS_GALERI = 6;
 
     public function index(Request $request)
     {
@@ -50,6 +54,7 @@ class PaketAdminController extends Controller
 
             $paket->save();
             $this->syncObjek($paket->id_paket, $request);
+            $this->simpanGaleri($paket, $request);
         });
 
         return redirect()->route('admin.paket.index')
@@ -77,7 +82,18 @@ class PaketAdminController extends Controller
         $paket = PaketWisata::findOrFail($id);
         $data  = $this->validated($request);
 
-        DB::transaction(function () use ($request, $paket, $data) {
+        // Total galeri (yang tersisa + yang baru diunggah) tidak boleh melebihi batas
+        $hapus = array_map('intval', (array) $request->input('hapus_galeri', []));
+        $sisa  = $paket->galeri()->whereNotIn('id_foto', $hapus)->count();
+        $baru  = count((array) $request->file('galeri', []));
+
+        if ($sisa + $baru > self::MAKS_GALERI) {
+            return back()->withInput()->withErrors([
+                'galeri' => 'Galeri maksimal ' . self::MAKS_GALERI . " foto. Saat ini ada {$sisa} foto, dan kamu menambah {$baru}.",
+            ]);
+        }
+
+        DB::transaction(function () use ($request, $paket, $data, $hapus) {
             $paket->fill($data);
 
             if ($request->hasFile('foto')) {
@@ -87,6 +103,8 @@ class PaketAdminController extends Controller
 
             $paket->save();
             $this->syncObjek($paket->id_paket, $request);
+            $this->hapusGaleri($paket, $hapus);
+            $this->simpanGaleri($paket, $request);
         });
 
         return redirect()->route('admin.paket.index')
@@ -113,6 +131,7 @@ class PaketAdminController extends Controller
         }
 
         $this->hapusFoto($paket->foto);
+        $this->hapusGaleri($paket, $paket->galeri()->pluck('id_foto')->all());
         $paket->delete();
 
         return redirect()->route('admin.paket.index')
@@ -137,6 +156,10 @@ class PaketAdminController extends Controller
             'fasilitas'        => ['nullable', 'string'],
             'status'           => ['required', 'in:Aktif,Nonaktif'],
             'foto'             => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'galeri'           => ['nullable', 'array', 'max:' . self::MAKS_GALERI],
+            'galeri.*'         => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hapus_galeri'     => ['nullable', 'array'],
+            'hapus_galeri.*'   => ['integer'],
             'objek'            => ['nullable', 'array'],
             'objek.*'          => ['integer'],
         ], [
@@ -145,6 +168,10 @@ class PaketAdminController extends Controller
             'durasi.required'      => 'Durasi wajib diisi, misalnya "8 jam".',
             'foto.image'           => 'File foto harus berupa gambar.',
             'foto.max'             => 'Ukuran foto maksimal 2 MB.',
+            'galeri.max'           => 'Galeri maksimal ' . self::MAKS_GALERI . ' foto.',
+            'galeri.*.image'       => 'Semua file galeri harus berupa gambar.',
+            'galeri.*.mimes'       => 'Foto galeri harus berformat JPG, PNG, atau WebP.',
+            'galeri.*.max'         => 'Ukuran tiap foto galeri maksimal 2 MB.',
         ]);
 
         return collect($v)->only([
@@ -162,6 +189,42 @@ class PaketAdminController extends Controller
         $file->move(public_path(self::FOLDER_FOTO), $nama);
 
         return self::FOLDER_FOTO . '/' . $nama;
+    }
+
+    /** Simpan semua file di input galeri[] sebagai baris paket_foto. */
+    private function simpanGaleri(PaketWisata $paket, Request $request): void
+    {
+        $files = (array) $request->file('galeri', []);
+        if (! $files) {
+            return;
+        }
+
+        File::ensureDirectoryExists(public_path(self::FOLDER_FOTO));
+        $urutan = (int) $paket->galeri()->max('urutan');
+
+        foreach ($files as $i => $file) {
+            $nama = Str::slug($paket->nama_paket) . '-galeri-' . time() . '-' . $i . '.' . $file->extension();
+            $file->move(public_path(self::FOLDER_FOTO), $nama);
+
+            PaketFoto::create([
+                'id_paket' => $paket->id_paket,
+                'foto'     => self::FOLDER_FOTO . '/' . $nama,
+                'urutan'   => ++$urutan,
+            ]);
+        }
+    }
+
+    /** Hapus foto galeri (file dan barisnya) yang dipilih admin; hanya milik paket ini. */
+    private function hapusGaleri(PaketWisata $paket, array $idFoto): void
+    {
+        if (! $idFoto) {
+            return;
+        }
+
+        foreach ($paket->galeri()->whereIn('id_foto', $idFoto)->get() as $foto) {
+            $this->hapusFoto($foto->foto);
+            $foto->delete();
+        }
     }
 
     /** Hanya hapus foto buatan CRUD ini; foto bawaan seeder (images/tours/...) dibiarkan. */

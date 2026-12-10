@@ -10,6 +10,11 @@ class ObjekWisata extends Model
     protected $primaryKey = 'id_objek';
     protected $fillable = ['nama_objek', 'id_kategori', 'id_area', 'deskripsi', 'alamat', 'foto', 'harga_tiket', 'status'];
 
+    public function getFotoUrlAttribute(): ?string
+    {
+        return $this->foto && file_exists(public_path($this->foto)) ? asset($this->foto) : null;
+    }
+
     public function kategori()
     {
         return $this->belongsTo(KategoriWisata::class, 'id_kategori', 'id_kategori');

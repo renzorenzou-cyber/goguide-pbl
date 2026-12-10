@@ -103,6 +103,36 @@
             {!! $err('foto') !!}
         </div>
 
+        @php $galeriAda = $paket->exists ? $paket->galeri : collect(); @endphp
+        <div>
+            <label for="galeri" class="{{ $lbl }}">Galeri foto <span class="font-normal text-slate-400">(maksimal 6)</span></label>
+
+            @if ($galeriAda->isNotEmpty())
+                <div class="mt-2 grid grid-cols-3 gap-2">
+                    @foreach ($galeriAda as $f)
+                        <div class="relative">
+                            @if ($f->foto_url)
+                                <img src="{{ $f->foto_url }}" alt="Foto galeri" class="w-full aspect-square object-cover rounded-lg">
+                            @else
+                                <div class="w-full aspect-square rounded-lg bg-slate-100 flex items-center justify-center text-[10px] text-slate-400">File hilang</div>
+                            @endif
+                            <label class="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-black/60 text-white text-[10px] font-semibold px-1.5 py-1 rounded-b-lg cursor-pointer">
+                                <input type="checkbox" name="hapus_galeri[]" value="{{ $f->id_foto }}" class="rounded border-white/60 text-red-600 focus:ring-red-500"> Hapus
+                            </label>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="mt-1 text-xs text-slate-500">Centang "Hapus" pada foto yang ingin dibuang, lalu simpan.</p>
+            @endif
+
+            <input id="galeri" name="galeri[]" type="file" accept="image/*" multiple class="mt-2 block w-full text-sm">
+            <p class="mt-1 text-xs text-slate-500">Bisa pilih beberapa foto sekaligus. JPG, PNG, atau WebP, maksimal 2 MB per foto.</p>
+            {!! $err('galeri') !!}
+            @foreach (collect($errors->get('galeri.*'))->flatten()->unique() as $pesan)
+                <p class="mt-1 text-xs font-semibold text-red-600">{{ $pesan }}</p>
+            @endforeach
+        </div>
+
         <div>
             <label for="status" class="{{ $lbl }}">Status</label>
             <select id="status" name="status" class="{{ $in }}">

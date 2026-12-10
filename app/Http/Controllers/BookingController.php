@@ -273,9 +273,12 @@ class BookingController extends Controller
 
     /* ===================== Pembantu ===================== */
 
-    /** Baris wisatawan dibuat otomatis saat pertama memesan (register hanya membuat baris di users). */
+        /** Baris wisatawan dibuat otomatis saat pertama memesan (register hanya membuat baris di users). */
     private function wisatawanDari(User $user): Wisatawan
     {
+        // Admin dan guide tidak boleh memesan, dan tidak dibuatkan baris wisatawan
+        abort_if(in_array($user->role, ['admin', 'guide'], true), 403, 'Booking hanya untuk akun wisatawan.');
+
         return Wisatawan::firstOrCreate(
             ['id_user' => $user->id],
             [

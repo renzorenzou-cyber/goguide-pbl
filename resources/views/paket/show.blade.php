@@ -17,17 +17,13 @@
 
             {{-- Info paket --}}
             <div class="lg:col-span-2">
-                <div class="h-64 rounded-2xl overflow-hidden bg-gradient-to-br from-sky-300 via-sky-200 to-emerald-200">
-                    @if($paket->foto_url)
-                        <img src="{{ $paket->foto_url }}" alt="{{ $paket->nama_paket }}" class="w-full h-full object-cover">
-                    @endif
-                </div>
+                @include('partials.galeri-paket', ['paket' => $paket])
 
                 <h1 class="text-3xl font-extrabold text-slate-900 mt-6">{{ $paket->nama_paket }}</h1>
                 <p class="text-sm text-slate-500 mt-1"><i class="fa-regular fa-clock mr-1"></i> {{ $paket->durasi }}</p>
                 <p class="text-slate-600 mt-4">{{ $paket->deskripsi }}</p>
 
-                                <h2 class="font-bold text-lg text-slate-900 mt-8">Rencana perjalanan</h2>
+                <h2 class="font-bold text-lg text-slate-900 mt-8">Rencana perjalanan</h2>
                 <p class="text-sm text-slate-500 mt-1">
                     Mulai {{ str_replace(':', '.', $rencana['mulai']) }} &middot; durasi {{ $paket->durasi }} &middot; perkiraan selesai {{ str_replace(':', '.', $rencana['selesai']) }}
                 </p>
@@ -153,7 +149,12 @@
                                 <p>Guide: {{ $guidePilihan->nama_guide }}</p>
                                 <p>Tanggal: {{ \Carbon\Carbon::parse($tanggal)->format('d M Y') }}</p>
                             </div>
-                            @if(Route::has('booking.create'))
+                            @php $peran = auth()->user()?->role; @endphp
+                            @if(in_array($peran, ['admin', 'guide'], true))
+                                <span class="px-4 py-3 rounded-xl bg-slate-100 text-slate-500 text-xs font-semibold text-center sm:max-w-xs">
+                                    Akun {{ $peran }} tidak bisa memesan. Gunakan akun wisatawan untuk booking.
+                                </span>
+                            @elseif(Route::has('booking.create'))
                                 <a href="{{ route('booking.create', ['paket' => $paket->id_paket, 'guide' => $guidePilihan->id_guide, 'tanggal' => $tanggal]) }}"
                                    class="px-6 py-3 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm text-center">
                                     Booking
