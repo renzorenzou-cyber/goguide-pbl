@@ -59,10 +59,17 @@
                                 <td class="px-5 py-3">
                                     <p class="font-mono text-xs">{{ $b->kode_booking }}</p>
                                     <p class="font-semibold">{{ $b->paket?->nama_paket }}</p>
-                                    @if ($b->tanggal_bayar)
+                                        @if ($b->tanggal_bayar)
                                         <p class="text-xs text-slate-500">Dibayar {{ $b->tanggal_bayar->format('d M H:i') }} &middot; {{ $b->metode_pembayaran }}</p>
-                                    @elseif ($b->kode_va)
-                                        <p class="text-xs text-slate-500">VA {{ $b->kode_va }}</p>
+                                        @if ($b->nominal_dibayar !== null)
+                                            @php $selisih = (int) $b->total_bayar - (int) $b->nominal_dibayar; @endphp
+                                            <p class="text-xs {{ $selisih === 0 ? 'text-emerald-700' : 'font-bold text-red-600' }}">
+                                                Nominal dilaporkan Rp {{ number_format($b->nominal_dibayar, 0, ',', '.') }}
+                                                @if ($selisih !== 0) (selisih Rp {{ number_format(abs($selisih), 0, ',', '.') }}) @endif
+                                            </p>
+                                        @endif
+                                    @elseif ($b->status === 'belum_bayar')
+                                        <p class="text-xs text-slate-500">Menunggu pembayaran QRIS</p>
                                     @endif
                                     @if ($b->status === 'dibatalkan' && $b->alasan_batal)
                                         <p class="text-xs text-red-600">{{ $b->alasan_batal }}</p>

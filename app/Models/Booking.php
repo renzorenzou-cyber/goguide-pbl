@@ -14,7 +14,7 @@ class Booking extends Model
         'kode_booking', 'id_wisatawan', 'id_paket', 'id_guide',
         'tanggal_transaksi', 'tanggal_booking', 'jam_mulai', 'jumlah_peserta', 'catatan',
         'harga_satuan', 'total_bayar', 'fee_guide',
-        'kode_va', 'metode_pembayaran', 'id_transaksi_gateway', 'batas_bayar', 'tanggal_bayar',
+        'kode_va', 'metode_pembayaran', 'id_transaksi_gateway', 'batas_bayar', 'tanggal_bayar', 'nominal_dibayar',
         'status', 'alasan_batal', 'dikonfirmasi_oleh', 'tanggal_konfirmasi',
         'status_bayar_guide', 'tanggal_bayar_guide',
     ];

@@ -74,9 +74,9 @@
                             </div>
                             @if($b->status === 'belum_bayar')
                                 <div>
-                                    <p class="text-xs text-slate-400">Kode virtual account</p>
-                                    <p class="font-mono font-bold text-brand-blue">{{ $b->kode_va ?? '-' }}</p>
-                                </div>
+                                  <p class="text-xs text-slate-400">Metode pembayaran</p>
+                                  <p class="font-bold text-brand-blue">QRIS <a href="{{ route('bookings.show', $b->id_booking) }}" class="text-xs font-semibold text-brand-orange hover:underline">Bayar</a></p>
+                              </div>
                                 <div>
                                     <p class="text-xs text-slate-400">Bayar sebelum</p>
                                     <p class="font-semibold text-slate-900">{{ $b->batas_bayar ? $b->batas_bayar->format('d M Y H:i') : '-' }}</p>

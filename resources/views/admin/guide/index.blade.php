@@ -51,6 +51,7 @@
                                 <th class="text-left px-5 py-3">Nama</th>
                                 <th class="text-left px-5 py-3">Email</th>
                                 <th class="text-left px-5 py-3">WhatsApp</th>
+                                <th class="text-center px-5 py-3">Sertifikat</th>
                                 <th class="text-left px-5 py-3">Mendaftar</th>
                                 <th class="text-center px-5 py-3">Aksi</th>
                             </tr>
@@ -66,6 +67,16 @@
                                     </td>
                                     <td class="px-5 py-3">{{ $g->email }}</td>
                                     <td class="px-5 py-3 whitespace-nowrap">{{ $g->no_wa ?: '-' }}</td>
+                                                                        <td class="px-5 py-3 text-center whitespace-nowrap">
+                                        @if (filled($g->sertifikat_file))
+                                            <a href="{{ route('admin.guide.sertifikat', $g->id_guide) }}" target="_blank" rel="noopener"
+                                               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold hover:bg-emerald-200">
+                                                <i class="fa-solid fa-certificate"></i> Ada &middot; Lihat
+                                            </a>
+                                        @else
+                                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">Tidak ada</span>
+                                        @endif
+                                    </td>
                                     <td class="px-5 py-3 whitespace-nowrap">{{ $g->created_at?->format('d M Y') }}</td>
                                     <td class="px-5 py-3 text-center">
                                         <a href="{{ route('admin.guide.show', $g->id_guide) }}"

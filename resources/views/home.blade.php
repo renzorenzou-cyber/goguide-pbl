@@ -23,7 +23,7 @@
             Jelajahi Bali bersama <span class="text-orange-400">Guide Lokal</span>
         </h1>
         <p class="mt-4 text-slate-100 text-base sm:text-lg">
-            Pilih paket wisata, pilih guide dan tanggalnya, lalu booking dan bayar lewat virtual account.
+            Pilih paket wisata, pilih guide dan tanggalnya, lalu booking dan bayar lewat QRIS.
         </p>
 
         <form method="GET" action="{{ route('home') }}#paket" class="mt-8 max-w-xl mx-auto">
@@ -145,7 +145,7 @@
             @foreach([
                 ['fa-map-location-dot', 'Pilih paket', 'Lihat info paket dan objek wisata yang dikunjungi.'],
                 ['fa-user-group', 'Pilih guide dan tanggal', 'Sistem mengecek jadwal guide pada tanggal pilihanmu.'],
-                ['fa-credit-card', 'Booking dan bayar', 'Dapatkan kode virtual account dan bayar lewat payment gateway.'],
+                ['fa-credit-card', 'Booking dan bayar', 'Scan QRIS, masukkan nominal, lalu tunggu verifikasi admin.'],
                 ['fa-envelope-circle-check', 'Terima bukti bayar', 'Bukti bayar dan data guide dikirim ke emailmu.'],
             ] as $i => [$ikon, $judul, $isi])
                 <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100">

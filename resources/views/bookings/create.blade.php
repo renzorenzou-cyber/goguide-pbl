@@ -118,7 +118,7 @@
                     <div class="flex justify-between mt-3 text-base font-extrabold text-brand-blue"><span>Total bayar</span><span id="total">-</span></div>
                 </div>
                 <button class="w-full mt-2 py-3 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm shadow">
-                    Buat booking dan dapatkan kode VA
+                    Buat booking dan lanjut ke pembayaran QRIS
                 </button>
                 <p class="text-[11px] text-slate-500 text-center">Bayar sebelum {{ config('goguide.batas_bayar_jam') }} jam sejak booking dibuat.</p>
             </aside>

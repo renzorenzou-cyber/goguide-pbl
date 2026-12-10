@@ -85,7 +85,7 @@ class BookingController extends Controller
             'catatan'        => ['nullable', 'string', 'max:500'],
             'setuju_syarat'  => ['accepted'],
         ], [
-            'setuju_syarat.accepted'  => 'Kamu harus menyetujui Syarat dan Ketentuan sebelum kode VA diterbitkan.',
+            'setuju_syarat.accepted'  => 'Kamu harus menyetujui Syarat dan Ketentuan sebelum melanjutkan ke pembayaran QRIS.',
             'jam_mulai.required'      => 'Jam mulai tour wajib diisi.',
             'jumlah_peserta.required' => 'Jumlah peserta wajib diisi.',
             'jumlah_peserta.max'      => 'Jumlah peserta maksimal ' . config('goguide.max_peserta') . ' orang.',
@@ -143,8 +143,7 @@ class BookingController extends Controller
                     'status_bayar_guide' => 'belum',
                 ]);
 
-                // Kode VA unik berdasarkan id booking
-                $booking->update(['kode_va' => '88081234' . str_pad((string) $booking->id_booking, 5, '0', STR_PAD_LEFT)]);
+                
 
                 return $booking;
             });
@@ -157,8 +156,8 @@ class BookingController extends Controller
         $booking->load(['paket', 'guide']);
         $rp = 'Rp' . number_format($booking->total_bayar, 0, ',', '.');
 
-        $this->notif($request->user()->id, $booking, 'booking_baru', 'Booking dibuat',
-            "Booking {$booking->kode_booking} dibuat. Bayar {$rp} ke kode VA {$booking->kode_va} sebelum " . $booking->batas_bayar->format('d M Y H:i') . '.');
+            $this->notif($request->user()->id, $booking, 'booking_baru', 'Booking dibuat',
+            "Booking {$booking->kode_booking} dibuat. Bayar {$rp} lewat QRIS sebelum " . $booking->batas_bayar->format('d M Y H:i') . '.');
 
         $this->notifAdmin($booking, 'booking_baru', 'Booking baru belum dibayar',
             "{$request->user()->name} membuat booking {$booking->kode_booking} ({$booking->paket->nama_paket}), menunggu pembayaran.");
@@ -171,7 +170,7 @@ class BookingController extends Controller
             . "Guide        : {$booking->guide->nama_guide}\n"
             . 'Tanggal tour : ' . $booking->tanggal_booking->format('d M Y') . ' pukul ' . substr($booking->jam_mulai, 0, 5) . "\n"
             . "Total bayar  : {$rp}\n"
-            . "Kode VA      : {$booking->kode_va}\n"
+            . "Metode bayar : QRIS (scan di halaman detail booking)\n"
             . 'Batas bayar  : ' . $booking->batas_bayar->format('d M Y H:i') . "\n\n"
             . 'Lihat detail: ' . route('bookings.show', $booking->id_booking) . "\n\nSalam,\nGo Guide");
 
@@ -203,11 +202,19 @@ class BookingController extends Controller
         ]);
     }
 
-    /* ===================== Simulasi pembayaran ===================== */
+        /* ===================== Pembayaran QRIS ===================== */
 
     public function simulasiBayar(Request $request, Booking $booking)
     {
         $this->pastikanPemilik($request, $booking);
+
+        $data = $request->validate([
+            'nominal_dibayar' => ['required', 'integer', 'min:1', 'max:1000000000'],
+        ], [
+            'nominal_dibayar.required' => 'Isi nominal yang kamu bayarkan lewat QRIS.',
+            'nominal_dibayar.integer'  => 'Nominal berupa angka bulat tanpa titik atau koma, misalnya 900000.',
+            'nominal_dibayar.min'      => 'Nominal minimal Rp1.',
+        ]);
 
         if ($booking->status !== 'belum_bayar') {
             return back()->with('error', 'Booking ini tidak sedang menunggu pembayaran.');
@@ -217,22 +224,32 @@ class BookingController extends Controller
             return back()->with('error', 'Batas waktu pembayaran sudah lewat, booking dibatalkan.');
         }
 
+        $nominal = (int) $data['nominal_dibayar'];
+
         $booking->update([
             'status'               => 'sudah_bayar',
             'tanggal_bayar'        => now(),
-            'metode_pembayaran'    => 'Virtual Account (simulasi)',
-            'id_transaksi_gateway' => 'SIM-' . $booking->kode_booking,
+            'nominal_dibayar'      => $nominal,
+            'metode_pembayaran'    => 'QRIS',
+            'id_transaksi_gateway' => null,
         ]);
 
-        $rp = 'Rp' . number_format($booking->total_bayar, 0, ',', '.');
+        $rp      = 'Rp' . number_format($booking->total_bayar, 0, ',', '.');
+        $rpBayar = 'Rp' . number_format($nominal, 0, ',', '.');
+        $sama    = $nominal === (int) $booking->total_bayar;
 
         $this->notif($request->user()->id, $booking, 'pembayaran_diterima', 'Pembayaran tercatat',
-            "Pembayaran {$rp} untuk {$booking->kode_booking} tercatat. Menunggu verifikasi admin.");
+            "Pembayaran {$rpBayar} untuk {$booking->kode_booking} tercatat. Menunggu verifikasi admin."
+            . ($sama ? '' : " Nominal berbeda dari tagihan {$rp}, admin akan memeriksanya."));
+
         $this->notifAdmin($booking, 'pembayaran_diterima', 'Pembayaran perlu diverifikasi',
-            "Booking {$booking->kode_booking} sudah dibayar ({$rp}). Silakan verifikasi.");
+            "Booking {$booking->kode_booking}: wisatawan melaporkan membayar {$rpBayar} (tagihan {$rp}). Silakan verifikasi."
+            . ($sama ? '' : ' Nominal TIDAK sama dengan tagihan.'));
 
         return redirect()->route('bookings.show', $booking->id_booking)
-            ->with('success', 'Pembayaran tercatat. Admin akan memverifikasinya.');
+            ->with($sama ? 'success' : 'error', $sama
+                ? 'Pembayaran tercatat. Admin akan memverifikasinya.'
+                : 'Pembayaran tercatat, tetapi nominalnya berbeda dari tagihan. Admin akan memeriksanya dan bisa menolak pembayaran.');
     }
 
     /* ===================== Pembatalan ===================== */

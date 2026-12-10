@@ -182,7 +182,7 @@
                                     @if($b->tanggal_bayar)
                                         Dibayar {{ $b->tanggal_bayar->format('d M H:i') }}
                                     @elseif($b->status === 'belum_bayar')
-                                        VA {{ $b->kode_va ?? '-' }}
+                                        Menunggu QRIS
                                     @else
                                         -
                                     @endif
