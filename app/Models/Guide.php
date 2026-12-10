@@ -10,10 +10,12 @@ class Guide extends Model
     protected $primaryKey = 'id_guide';
     protected $fillable = [
         'id_user', 'nama_guide', 'email', 'no_wa', 'no_telepon', 'alamat',
-'bio_singkat', 'bio_lengkap_file', 'sertifikat_file', 'pengalaman', 'tentang_saya', 'foto', 'rating',    ];
+        'bio_singkat', 'bio_lengkap_file', 'sertifikat_file', 'pengalaman', 'tentang_saya', 'foto', 'rating',
+        'jam_layanan_mulai', 'jam_layanan_selesai', 'jadwal_otomatis',
+    ];
     protected $casts = [
         'rating' => 'decimal:2',
-        'tanggal_persetujuan' => 'datetime',
+        'jadwal_otomatis' => 'boolean',
     ];
 
     /** Guide yang sudah diverifikasi admin dan akunnya aktif (boleh dipesan). */

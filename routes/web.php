@@ -25,6 +25,7 @@ use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\Admin\LaporanAdminController;
 
 
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/paket/{paket}', [PaketController::class, 'show'])->name('paket.show');
 Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
@@ -124,6 +125,9 @@ Route::middleware(['auth', 'guide', 'ganti.password'])->prefix('guide')->name('g
 
     Route::get('jadwal',         [GuideJadwalController::class, 'index'])->name('jadwal');
     Route::post('jadwal',        [GuideJadwalController::class, 'store'])->name('jadwal.store');
+    Route::put('jadwal/jam',     [GuideJadwalController::class, 'updateJam'])->name('jadwal.jam');
+    Route::put('jadwal/otomatis',   [GuideJadwalController::class, 'simpanOtomatis'])->name('jadwal.otomatis');
+    Route::post('jadwal/bulan-ini', [GuideJadwalController::class, 'aktifkanBulanIni'])->name('jadwal.bulan-ini');
     Route::delete('jadwal/{id}', [GuideJadwalController::class, 'destroy'])->name('jadwal.destroy');
 });
 

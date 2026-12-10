@@ -17,6 +17,11 @@ class DashboardController extends Controller
             return view('guide.dashboard', ['user' => $user, 'guide' => null]);
         }
 
+                // Jadwal otomatis: pastikan bulan berjalan sudah terisi
+        if ($guide->jadwal_otomatis) {
+            \App\Services\JadwalOtomatis::perbaruiOtomatis($guide);
+        }
+
         $paket = $guide->paket()->get();
 
         $booking = $guide->booking()->with(['paket', 'wisatawan'])->orderBy('tanggal_booking')->get();

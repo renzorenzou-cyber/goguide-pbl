@@ -142,7 +142,7 @@
                                 <td class="px-5 py-3 text-right whitespace-nowrap font-semibold text-emerald-700">Rp {{ number_format($b->fee_guide, 0, ',', '.') }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Belum ada booking masuk.</td></tr>
+                            <tr><td colspan="7" class="px-5 py-8 text-center text-slate-500">Belum ada booking masuk.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
