@@ -165,7 +165,7 @@
                             @endif
                         </p>
                         <form method="POST" action="{{ route('bookings.cancel', $booking->id_booking) }}" class="mt-3"
-                              onsubmit="return confirm('Yakin batalkan booking ini? Tindakan ini tidak bisa dibatalkan.')">
+                              data-konfirmasi="Booking yang dibatalkan tidak bisa dikembalikan. Yakin ingin membatalkan?" data-judul="Batalkan Booking" data-ya="Ya, Batalkan" data-warna="merah">
                             @csrf
                             <label for="alasan" class="text-xs font-semibold text-slate-700">Alasan (opsional)</label>
                             <input id="alasan" name="alasan" maxlength="120"

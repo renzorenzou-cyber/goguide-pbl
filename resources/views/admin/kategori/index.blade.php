@@ -49,7 +49,7 @@
                             <p class="text-xs text-slate-500">{{ $k->objek_count }} objek wisata @if($k->deskripsi)&middot; {{ $k->deskripsi }}@endif</p>
                         </div>
                         <form method="POST" action="{{ route('admin.kategori.destroy', $k->id_kategori) }}"
-                              onsubmit="return confirm('Hapus kategori ini?')">
+                              data-konfirmasi="Kategori yang dihapus tidak bisa dikembalikan. Lanjutkan?" data-judul="Hapus Kategori" data-ya="Ya, Hapus" data-warna="merah">
                             @csrf @method('DELETE')
                             <button class="px-3 py-1.5 rounded-lg border border-red-200 text-sm font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                         </form>

@@ -152,7 +152,7 @@
             <aside class="space-y-4 self-start">
                 @if ($menunggu)
                     <form method="POST" action="{{ route('admin.guide.approve', $guide->id_guide) }}" class="bg-white rounded-2xl border border-slate-200 p-5"
-                          onsubmit="return confirm('Setujui pendaftaran ini dan buat akun guide?')">
+                          data-konfirmasi="Pendaftaran akan disetujui dan akun guide dibuat. Username dan password sementara dikirim ke email guide." data-judul="Setujui Pendaftaran" data-ya="Ya, Setujui">
                         @csrf
                         <h2 class="font-bold text-slate-900">Setujui</h2>
                         <label class="mt-3 flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
@@ -170,7 +170,7 @@
                     </form>
 
                     <form method="POST" action="{{ route('admin.guide.reject', $guide->id_guide) }}" class="bg-white rounded-2xl border border-slate-200 p-5"
-                          onsubmit="return confirm('Tolak pendaftaran ini?')">
+                          data-konfirmasi="Pendaftaran akan ditolak dan alasan dikirim ke calon guide. Lanjutkan?" data-judul="Tolak Pendaftaran" data-ya="Ya, Tolak" data-warna="merah">
                         @csrf
                         <h2 class="font-bold text-slate-900">Tolak</h2>
                         <label for="alasan" class="mt-3 block text-xs font-semibold text-slate-700">Alasan penolakan (dikirim ke calon guide)</label>

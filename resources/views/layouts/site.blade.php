@@ -201,6 +201,11 @@
             </div>
         </div>
     </footer>
+    </footer>
 
+    @include('partials.konfirmasi-modal')   {{-- BARU --}}
+
+</body>
+</html>
 </body>
 </html>

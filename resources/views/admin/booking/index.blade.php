@@ -81,12 +81,12 @@
                                 <td class="px-5 py-3 text-right whitespace-nowrap font-semibold">Rp {{ number_format($b->total_bayar, 0, ',', '.') }}</td>
                                 <td class="px-5 py-3">
                                     @if ($b->status === 'sudah_bayar')
-                                        <form method="POST" action="{{ route('admin.booking.confirm', $b->id_booking) }}" onsubmit="return confirm('Pembayaran valid? Booking akan dikonfirmasi.')">
+                                        <form method="POST" action="{{ route('admin.booking.confirm', $b->id_booking) }}" data-konfirmasi="Apakah pembayaran sudah valid? Booking akan dikonfirmasi dan guide diberi tahu." data-judul="Konfirmasi Booking" data-ya="Ya, Konfirmasi">
                                             @csrf
                                             <button class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Konfirmasi</button>
                                         </form>
                                     @elseif ($b->status === 'dikonfirmasi' && ! $b->tanggal_booking->isFuture())
-                                        <form method="POST" action="{{ route('admin.booking.finish', $b->id_booking) }}" onsubmit="return confirm('Tandai tour ini selesai?')">
+                                        <form method="POST" action="{{ route('admin.booking.finish', $b->id_booking) }}" data-konfirmasi="Tandai tour ini sudah selesai? Fee guide akan masuk ke daftar yang perlu dibayar." data-judul="Tandai Tour Selesai" data-ya="Ya, Tandai Selesai">
                                             @csrf
                                             <button class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-blue text-white hover:bg-brand-darkBlue">Tandai selesai</button>
                                         </form>

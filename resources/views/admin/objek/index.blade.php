@@ -81,7 +81,7 @@
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.objek.destroy', $o->id_objek) }}"
-                                      onsubmit="return confirm('Hapus objek wisata ini?')">
+                                     data-konfirmasi="Objek wisata yang dihapus tidak bisa dikembalikan. Lanjutkan?" data-judul="Hapus Objek Wisata" data-ya="Ya, Hapus" data-warna="merah">
                                     @csrf @method('DELETE')
                                     <button class="px-3 py-1.5 rounded-lg border border-red-200 text-sm font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                                 </form>

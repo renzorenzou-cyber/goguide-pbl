@@ -47,7 +47,7 @@
 
         {{-- Aktifkan semua hari pada bulan pilihan (sekali klik) --}}
         <form method="POST" action="{{ route('guide.jadwal.bulan-ini') }}" class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6"
-              onsubmit="var s = this.bulan; return confirm('Aktifkan semua hari ' + s.options[s.selectedIndex].text + ' dengan jam layanan {{ $jamMulai }} - {{ $jamSelesai }}?')">
+              data-konfirmasi="Aktifkan semua hari {field} dengan jam layanan {{ $jamMulai }} - {{ $jamSelesai }}?" data-field="bulan" data-judul="Aktifkan Satu Bulan" data-ya="Ya, Aktifkan">
             @csrf
             <h2 class="font-bold text-slate-900">Aktifkan semua hari dalam satu bulan</h2>
             <p class="text-xs text-slate-500 mt-1">Pilih bulan, lalu sekali klik semua harinya jadi tanggal aktif (untuk bulan ini mulai besok). Tanggal yang sudah ada tidak diubah.</p>
@@ -128,7 +128,7 @@
                                             @endif
                                         @else
                                             <form method="POST" action="{{ route('guide.jadwal.destroy', $j->id_jadwal) }}"
-                                                  onsubmit="return confirm('{{ $guide->jadwal_otomatis ? 'Liburkan tanggal ini? Jadwal otomatis tidak akan mengaktifkannya lagi.' : 'Hapus tanggal ini dari jadwal?' }}')">
+                                                  data-konfirmasi="{{ $guide->jadwal_otomatis ? 'Liburkan tanggal ini? Jadwal otomatis tidak akan mengaktifkannya lagi.' : 'Hapus tanggal ini dari jadwal?' }}" data-judul="{{ $guide->jadwal_otomatis ? 'Liburkan Tanggal' : 'Hapus Tanggal' }}" data-ya="{{ $guide->jadwal_otomatis ? 'Ya, Liburkan' : 'Ya, Hapus' }}" data-warna="merah">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button class="text-xs font-bold text-red-600 hover:underline">{{ $guide->jadwal_otomatis ? 'Liburkan' : 'Hapus' }}</button>

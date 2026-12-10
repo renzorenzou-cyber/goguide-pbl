@@ -50,7 +50,7 @@
                             <p class="text-xs text-slate-500">{{ $a->kabupaten }} &middot; {{ $a->objek_count }} objek wisata</p>
                         </div>
                         <form method="POST" action="{{ route('admin.area.destroy', $a->id_area) }}"
-                              onsubmit="return confirm('Hapus area ini?')">
+                              data-konfirmasi="Area yang dihapus tidak bisa dikembalikan. Lanjutkan?" data-judul="Hapus Area" data-ya="Ya, Hapus" data-warna="merah">
                             @csrf @method('DELETE')
                             <button class="px-3 py-1.5 rounded-lg border border-red-200 text-sm font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                         </form>

@@ -85,7 +85,7 @@
                                 </form>
 
                                 <form method="POST" action="{{ route('admin.paket.destroy', $p->id_paket) }}"
-                                      onsubmit="return confirm('Hapus paket ini? Tindakan ini tidak bisa dibatalkan.')">
+                                      data-konfirmasi="Paket yang dihapus tidak bisa dikembalikan. Lanjutkan?" data-judul="Hapus Paket" data-ya="Ya, Hapus" data-warna="merah">
                                     @csrf @method('DELETE')
                                     <button class="px-3 py-1.5 rounded-lg border border-red-200 text-sm font-semibold text-red-700 hover:bg-red-50">Hapus</button>
                                 </form>

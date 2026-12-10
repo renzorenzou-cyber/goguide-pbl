@@ -135,7 +135,7 @@
                                 <td class="px-5 py-3 text-slate-500">{{ $c->catatan ?: '-' }}</td>
                                 <td class="px-5 py-3 text-center">
                                     <form method="POST" action="{{ route('admin.bbm.destroy', $c->id_bahan_bakar) }}"
-                                          onsubmit="return confirm('Hapus catatan BBM ini?')">
+                                          data-konfirmasi="Catatan BBM yang dihapus tidak bisa dikembalikan. Lanjutkan?" data-judul="Hapus Catatan BBM" data-ya="Ya, Hapus" data-warna="merah">
                                         @csrf
                                         @method('DELETE')
                                         <button class="px-3 py-1.5 rounded-lg text-xs font-bold border border-red-300 text-red-700 hover:bg-red-50">Hapus</button>
