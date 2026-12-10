@@ -14,6 +14,11 @@
     <div class="p-5 flex-1 flex flex-col justify-between">
         <div>
             <span class="text-xs font-bold text-brand-orange uppercase">{{ $namaArea }}</span>
+            @if(isset($areaDipilih) && $areaDipilih->count() > 1 && isset($p->area_cocok))
+                <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold {{ (int) $p->area_cocok === $areaDipilih->count() ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">
+                    Cocok {{ $p->area_cocok }} dari {{ $areaDipilih->count() }} tujuan
+                </span>
+            @endif
             <h3 class="text-lg font-bold text-slate-900 mt-0.5">{{ $p->nama_paket }}</h3>
             @php
     $daftarObjek = $p->objek->pluck('nama_objek');

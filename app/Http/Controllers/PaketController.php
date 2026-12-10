@@ -5,18 +5,40 @@ namespace App\Http\Controllers;
 use App\Models\Area;
 use App\Models\PaketWisata;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class PaketController extends Controller
 {
-    /** Daftar semua paket aktif: pencarian, filter area, dan pagination. */
+    /**
+     * Daftar paket aktif: pencarian, filter beberapa area sekaligus, dan pagination.
+     * Bila wisatawan memilih beberapa area (mis. Ubud dan Nusa Penida), paket yang mencakup
+     * semua area pilihan tampil paling atas, lalu paket yang mencakup sebagian.
+     */
     public function index(Request $request)
     {
+        // Mendukung ?area[]=2&area[]=5 maupun ?area=2 (tautan lama)
+        $areaDipilih = collect(Arr::wrap($request->input('area')))
+            ->filter(fn ($v) => is_numeric($v))
+            ->map(fn ($v) => (int) $v)
+            ->unique()
+            ->values();
+
         $pakets = PaketWisata::aktif()
+            ->select('paket_wisata.*')
             ->with('objek.area')
             ->withCount(['guide as jumlah_guide' => fn ($q) => $q->where('guide.status_verifikasi', 'Terverifikasi')->where('guide.status', 'Aktif')])
-            ->when($request->area, fn ($q, $idArea) =>
-                $q->whereHas('objek', fn ($o) => $o->where('objek_wisata.id_area', $idArea)))
+            ->when($areaDipilih->isNotEmpty(), function ($q) use ($areaDipilih) {
+                $q->whereHas('objek', fn ($o) => $o->whereIn('objek_wisata.id_area', $areaDipilih))
+                  // Jumlah area pilihan yang tercakup paket ini
+                  ->addSelect(['area_cocok' => DB::table('detail_paket_wisata as d')
+                      ->join('objek_wisata as o', 'o.id_objek', '=', 'd.id_objek')
+                      ->whereColumn('d.id_paket', 'paket_wisata.id_paket')
+                      ->whereIn('o.id_area', $areaDipilih)
+                      ->selectRaw('count(distinct o.id_area)')])
+                  ->orderByDesc('area_cocok');
+            })
             ->when($request->q, function ($q, $kata) {
                 $q->where(function ($w) use ($kata) {
                     $w->where('nama_paket', 'like', "%{$kata}%")
@@ -30,7 +52,11 @@ class PaketController extends Controller
 
         $areas = Area::orderBy('nama_area')->get();
 
-        return view('paket.index', compact('pakets', 'areas'));
+        // Ada paket yang mencakup semua area pilihan? (dipakai untuk pesan di halaman)
+        $adaSemuaCocok = $areaDipilih->count() > 1
+            && $pakets->contains(fn ($p) => (int) $p->area_cocok === $areaDipilih->count());
+
+        return view('paket.index', compact('pakets', 'areas', 'areaDipilih', 'adaSemuaCocok'));
     }
 
     public function show(Request $request, PaketWisata $paket)
