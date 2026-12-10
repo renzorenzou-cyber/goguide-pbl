@@ -163,32 +163,81 @@
 
 {{-- DAFTAR SEBAGAI GUIDE --}}
 @php $linkDaftar = Route::has('guide.daftar') ? route('guide.daftar') : null; @endphp
-<section id="daftar-guide" class="py-16" style="background: linear-gradient(135deg, #133961 0%, #1e5288 100%);">
-    <div class="max-w-3xl mx-auto px-4 text-center">
-        <h2 class="text-3xl font-extrabold text-white">Ingin Jadi Guide di Go Guide?</h2>
-        <p class="text-blue-100 mt-3 text-sm sm:text-base">
-            Daftarkan dirimu, admin akan memeriksa datamu, dan akun dikirim lewat email setelah disetujui.
-        </p>
-        @if($linkDaftar)
-            <a href="{{ $linkDaftar }}" class="inline-block mt-6 px-6 py-3 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold">Daftar sebagai Guide</a>
-        @else
-            <span class="inline-block mt-6 px-6 py-3 rounded-xl bg-white/10 border border-white/30 text-white font-bold">Pendaftaran segera dibuka</span>
-        @endif
+<section id="daftar-guide" class="px-3 sm:px-4 pt-8 pb-10 bg-slate-50">
+    <div class="relative overflow-hidden rounded-3xl py-12 sm:py-14 shadow-lg"
+         style="background: linear-gradient(135deg, #133961 0%, #1e5288 100%);">
+        {{-- dekorasi halus di latar --}}
+        <div class="absolute -top-24 -right-16 w-72 h-72 rounded-full bg-white/5" aria-hidden="true"></div>
+        <div class="absolute -bottom-28 -left-10 w-80 h-80 rounded-full bg-white/5" aria-hidden="true"></div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
+            {{-- Kiri: teks + tombol --}}
+            <div>
+                <span class="inline-flex items-center gap-2 text-brand-orange font-bold text-xs sm:text-sm uppercase tracking-wide">
+                    <i class="fa-solid fa-bolt"></i> Program Guide Lokal
+                </span>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-white leading-tight">Ingin Jadi Guide di Go Guide?</h2>
+                <p class="mt-3 text-blue-100 text-sm sm:text-base leading-relaxed max-w-lg">
+                    Daftarkan dirimu sekarang! Admin akan meninjau datamu, dan akun aktif akan dikirim langsung ke email setelah disetujui.
+                </p>
+                @if($linkDaftar)
+                    <a href="{{ $linkDaftar }}"
+                       class="inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm shadow-lg shadow-orange-900/30 transition">
+                        Daftar sebagai Guide <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                @else
+                    <span class="inline-block mt-6 px-6 py-3 rounded-xl bg-white/10 border border-white/30 text-white font-bold text-sm">Pendaftaran segera dibuka</span>
+                @endif
+            </div>
+
+            {{-- Kanan: 3 kartu keunggulan --}}
+            <div class="space-y-3">
+                @foreach([
+                    ['fa-regular fa-calendar', 'Jadwal Fleksibel', 'Atur waktu & trip sendiri'],
+                    ['fa-solid fa-money-bill-wave', 'Penghasilan Langsung', 'Tanpa potongan tersembunyi'],
+                    ['fa-solid fa-user-group', 'Dukungan Komunitas', 'Terhubung dengan ribuan wisatawan'],
+                ] as [$ikon, $judul, $isi])
+                    <div class="flex items-center gap-4 px-4 py-3.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                        <div class="w-10 h-10 shrink-0 rounded-lg bg-white/15 text-white flex items-center justify-center">
+                            <i class="{{ $ikon }}"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-white">{{ $judul }}</p>
+                            <p class="text-xs text-blue-100">{{ $isi }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
     </div>
 </section>
 
 {{-- KONTAK ADMIN --}}
-<section id="kontak" class="py-16 bg-white">
-    <div class="max-w-2xl mx-auto px-4 text-center">
-        <span class="text-brand-orange font-bold text-sm uppercase tracking-wider">Kontak</span>
-        <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Butuh Bantuan?</h2>
-        <p class="text-slate-600 text-sm mt-3">Hubungi admin untuk pertanyaan seputar paket, booking, dan pembayaran.</p>
-        <a href="mailto:support@goguide.com" class="inline-block mt-5 px-6 py-3 rounded-xl bg-brand-blue text-white font-bold text-sm">
-            <i class="fa-solid fa-envelope mr-1"></i> support@goguide.com
-        </a>
-        {{-- Tambahkan nomor WhatsApp admin di sini bila sudah ada --}}
+<section id="kontak" class="px-4 pb-16 bg-slate-50">
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7
+                flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="max-w-md">
+            <span class="text-brand-orange font-bold text-xs sm:text-sm uppercase tracking-wide">Kontak &amp; Layanan</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Butuh Bantuan?</h2>
+            <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                Hubungi tim admin kami untuk pertanyaan seputar paket wisata, booking, pembayaran, atau kemitraan guide.
+            </p>
+        </div>
+        <div class="flex flex-col md:items-end gap-3">
+            <a href="mailto:support@goguide.com"
+               class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-darkBlue hover:bg-brand-blue text-white font-bold text-sm transition">
+                <i class="fa-regular fa-envelope"></i> support@goguide.com
+            </a>
+            <p class="inline-flex items-center gap-2 text-xs text-slate-500 md:justify-end">
+                <span>Respon cepat</span>
+                <span class="w-1 h-1 rounded-full bg-slate-400" aria-hidden="true"></span>
+                <span>Jam kerja 08.00 - 17.00 WITA</span>
+            </p>
+            {{-- Tambahkan nomor WhatsApp admin di sini bila sudah ada --}}
+        </div>
     </div>
 </section>
+
 <script>
 (function () {
     // ---- Slideshow hero ----

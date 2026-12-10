@@ -127,11 +127,14 @@
                                     @if ($tab === 'sudah')
                                         {{ $b->tanggal_bayar_guide?->translatedFormat('d M Y H:i') ?? '-' }}
                                     @else
-                                        <form method="POST" action="{{ route('admin.fee.pay', $b->id_booking) }}"
-                                              onsubmit="return confirm('Tandai fee {{ $rp($b->fee_guide) }} sudah dibayar ke {{ addslashes($b->guide?->nama_guide) }}?')">
-                                            @csrf
-                                            <button class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Tandai dibayar</button>
-                                        </form>
+                                       <form method="POST" action="{{ route('admin.fee.pay', $b->id_booking) }}"
+      class="form-bayar-fee"
+      data-nominal="{{ $rp($b->fee_guide) }}"
+      data-guide="{{ $b->guide?->nama_guide }}"
+      data-kode="{{ $b->kode_booking }}">
+    @csrf
+    <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Tandai dibayar</button>
+</form>
                                     @endif
                                 </td>
                             </tr>
@@ -146,4 +149,81 @@
         <div class="mt-6">{{ $bookings->links('admin.partials.pagination') }}</div>
     </div>
 </section>
+{{-- POP-UP KONFIRMASI PEMBAYARAN FEE --}}
+<div id="modal-fee" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-fee-judul">
+    <div id="modal-fee-latar" class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl px-6 pt-8 pb-6 text-center">
+        <div class="mx-auto w-16 h-16 rounded-full bg-orange-50 flex items-center justify-center">
+            <div class="w-9 h-9 rounded-full border-2 border-brand-orange text-brand-orange flex items-center justify-center text-lg font-extrabold">?</div>
+        </div>
+        <h3 id="modal-fee-judul" class="mt-4 text-xl font-extrabold text-slate-900">Konfirmasi Pembayaran Fee</h3>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Apakah Anda yakin ingin menandai fee sebesar <span id="modal-fee-nominal" class="font-bold text-slate-900"></span>
+            sudah dibayar ke <span id="modal-fee-guide" class="font-bold text-slate-900"></span>?
+        </p>
+        <p class="mt-2 text-xs text-slate-500">
+            Aksi ini akan memperbarui status fee untuk Booking <span id="modal-fee-kode" class="font-semibold"></span>.
+        </p>
+        <div class="mt-6 flex items-center justify-center gap-3">
+            <button type="button" id="modal-fee-batal"
+                    class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">Batal</button>
+            <button type="button" id="modal-fee-ya"
+                    class="px-5 py-2.5 rounded-xl bg-brand-darkBlue hover:bg-brand-blue text-white text-sm font-bold transition">Ya, Tandai Dibayar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var modal = document.getElementById('modal-fee');
+    if (!modal) return;
+    var formAktif = null, tombolAsal = null;
+
+    function teks(id, isi) { document.getElementById(id).textContent = isi || ''; }
+
+    function buka(form) {
+        formAktif = form;
+        tombolAsal = document.activeElement;
+        var baris = form.closest('tr');
+        var sel = baris ? baris.querySelectorAll('td') : [];
+        // data-* dipakai kalau ada; kalau tidak, ambil dari isi baris tabel
+        teks('modal-fee-nominal', form.dataset.nominal || (sel[4] ? sel[4].textContent.trim() : ''));
+        teks('modal-fee-guide',   form.dataset.guide   || (sel[1] ? sel[1].textContent.trim() : ''));
+        teks('modal-fee-kode',    form.dataset.kode    || (baris && baris.querySelector('.font-mono') ? baris.querySelector('.font-mono').textContent.trim() : ''));
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('modal-fee-ya').focus();
+    }
+
+    function tutup() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        formAktif = null;
+        if (tombolAsal && tombolAsal.focus) tombolAsal.focus();
+    }
+
+    // Satu listener di level dokumen (fase capture): jalan lebih dulu dari
+    // onsubmit="confirm(...)" lama, jadi popup bawaan browser tidak sempat muncul.
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || !form.action || form.action.indexOf('/bayar') === -1) return;
+        e.preventDefault();
+        e.stopPropagation();
+        buka(form);
+    }, true);
+
+    document.getElementById('modal-fee-batal').addEventListener('click', tutup);
+    document.getElementById('modal-fee-latar').addEventListener('click', tutup);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) tutup();
+    });
+
+    document.getElementById('modal-fee-ya').addEventListener('click', function () {
+        if (!formAktif) return;
+        this.disabled = true;
+        this.textContent = 'Memproses...';
+        formAktif.submit();
+    });
+})();
+</script>
 @endsection
