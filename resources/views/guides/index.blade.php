@@ -45,51 +45,14 @@
             </div>
         </form>
 
-        {{-- Kartu guide --}}
-        <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {{-- Kartu guide --}}
+        <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
             @forelse($guides as $g)
-                @php
-                    $inisial = collect(explode(' ', $g->nama_guide))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
-                    $hargaMin = $g->paket->min('harga_paket');
-                @endphp
-                <a href="{{ route('guides.show', $g) }}"
-                   class="block bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-xl transition-all">
-                    <div class="flex items-center gap-4">
-                        @if($g->foto_url)
-                            <img src="{{ $g->foto_url }}" alt="{{ $g->nama_guide }}" class="w-20 h-20 rounded-full object-cover guide-avatar-ring shrink-0">
-                        @else
-                            <div class="w-20 h-20 rounded-full guide-avatar-ring shrink-0 bg-brand-blue text-white flex items-center justify-center text-2xl font-extrabold">{{ $inisial }}</div>
-                        @endif
-                        <div class="min-w-0">
-                            <h3 class="font-bold text-slate-900 text-lg truncate">{{ $g->nama_guide }}</h3>
-                            <p class="text-xs font-bold text-slate-700 mt-1">
-                                <i class="fa-solid fa-star text-amber-400"></i> {{ number_format($g->rating, 1) }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <p class="text-sm text-slate-500 mt-4 line-clamp-3">{{ $g->bio_singkat }}</p>
-
-                    <div class="flex flex-wrap gap-1.5 mt-4">
-                        @foreach($g->bahasa as $b)
-                            <span class="px-2.5 py-1 rounded-full bg-blue-100 text-brand-blue text-[11px] font-semibold">
-                                {{ $b->nama_bahasa }} &middot; {{ $b->pivot->tingkat_kemampuan }}
-                            </span>
-                        @endforeach
-                    </div>
-
-                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span class="text-slate-500">{{ $g->paket->count() }} paket ditangani</span>
-                        @if($hargaMin)
-                            <span class="font-bold text-brand-blue">mulai Rp{{ number_format($hargaMin, 0, ',', '.') }}</span>
-                        @endif
-                    </div>
-                </a>
+                @include('partials.guide-card', ['g' => $g, 'idx' => $loop->index])
             @empty
                 <p class="sm:col-span-2 lg:col-span-3 text-center text-slate-500 py-10">Belum ada guide untuk pilihan ini.</p>
             @endforelse
         </div>
-
         <div class="mt-10">{{ $guides->links('admin.partials.pagination') }}</div>
     </div>
 </section>

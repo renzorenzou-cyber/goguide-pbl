@@ -83,33 +83,22 @@
 </section>
 
 {{-- GUIDE --}}
-<section id="guide" class="py-16 bg-slate-100/70 border-y border-slate-200/60">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-            <span class="text-brand-orange font-bold text-sm uppercase tracking-wider">Guide Kami</span>
-            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Guide Lokal Berpengalaman</h2>
+<section id="guide" class="py-16 bg-slate-50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="inline-flex items-center gap-2 text-brand-orange font-bold text-xs sm:text-sm uppercase tracking-wide">
+                <i class="fa-regular fa-compass"></i> Guide Kami
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">Guide Lokal Berpengalaman</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-3">Temui pemandu lokal berlisensi dan ramah yang siap menemani petualanganmu di Bali.</p>
         </div>
 
-        {{-- flex + justify-center: kartu rata tengah, makin banyak guide makin menyebar ke kiri dan kanan --}}
-        <div class="flex flex-wrap justify-center gap-6">
+        {{-- flex + justify-center: kartu rata tengah, makin banyak guide makin menyebar --}}
+        <div class="flex flex-wrap justify-center gap-7">
             @forelse($guides as $g)
-                @php
-                    $inisial = collect(explode(' ', $g->nama_guide))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
-                @endphp
-                <a href="{{ route('guides.show', $g) }}"
-                   class="block w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center hover:shadow-xl transition-all">
-                    @if($g->foto_url)
-                        <img src="{{ $g->foto_url }}" alt="{{ $g->nama_guide }}" class="w-20 h-20 rounded-full mx-auto object-cover guide-avatar-ring">
-                    @else
-                        <div class="w-20 h-20 rounded-full mx-auto bg-brand-blue text-white flex items-center justify-center text-2xl font-extrabold guide-avatar-ring">{{ $inisial }}</div>
-                    @endif
-                    <h4 class="font-bold text-slate-800 text-lg mt-4">{{ $g->nama_guide }}</h4>
-                    <div class="text-xs font-bold text-slate-700 my-2">
-                        <i class="fa-solid fa-star text-amber-400"></i> {{ number_format($g->rating, 1) }}
-                    </div>
-                    <p class="text-xs text-slate-500 line-clamp-3">{{ $g->bio_singkat }}</p>
-                    <p class="text-xs text-brand-blue font-semibold mt-3">{{ $g->paket_count }} paket ditangani</p>
-                </a>
+                <div class="w-full sm:w-[calc(50%-14px)] max-w-md sm:max-w-none">
+                    @include('partials.guide-card', ['g' => $g, 'idx' => $loop->index])
+                </div>
             @empty
                 <p class="text-center text-slate-500">Belum ada guide.</p>
             @endforelse
@@ -118,13 +107,12 @@
         {{-- Tombol selalu tampil, berapa pun jumlah guide --}}
         <div class="mt-10 text-center">
             <a href="{{ route('guides.index') }}"
-               class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-blue hover:bg-brand-darkBlue text-white font-bold text-sm shadow">
-                Lihat semua guide <i class="fa-solid fa-arrow-right"></i>
+               class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-darkBlue hover:bg-brand-blue text-white font-bold text-sm shadow-lg transition">
+                Lihat semua guide <i class="fa-solid fa-arrow-right text-xs"></i>
             </a>
         </div>
     </div>
 </section>
-
 {{-- CARA MEMESAN --}}
 <section class="py-16 bg-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

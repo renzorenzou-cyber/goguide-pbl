@@ -42,8 +42,8 @@ class HomeController extends Controller
         // Maksimal 4 guide di beranda. Aturan sama dengan halaman /guides.
         $guides = Guide::disetujui()
             ->has('paket')
-            ->with('user')
-            ->withCount('paket')
+            ->with(['user', 'bahasa', 'paket.objek.kategori'])
+            ->withCount(['paket', 'ulasan'])
             ->orderByDesc('rating')
             ->take(4)
             ->get();

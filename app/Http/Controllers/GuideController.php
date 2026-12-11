@@ -14,8 +14,8 @@ class GuideController extends Controller
     {
         $guides = Guide::disetujui()
             ->has('paket')
-            ->with(['user','bahasa', 'paket'])
-            ->when($request->q, fn ($q, $kata) =>
+            ->with(['user', 'bahasa', 'paket.objek.kategori'])
+            ->withCount('ulasan')            ->when($request->q, fn ($q, $kata) =>
                 $q->where('guide.nama_guide', 'like', "%{$kata}%"))
             ->when($request->bahasa, fn ($q, $idBahasa) =>
                 $q->whereHas('bahasa', fn ($b) => $b->where('bahasa.id_bahasa', $idBahasa)))
