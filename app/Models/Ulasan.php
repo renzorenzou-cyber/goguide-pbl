@@ -11,8 +11,8 @@ class Ulasan extends Model
 {
     protected $table = 'ulasan';
     protected $primaryKey = 'id_ulasan';
-    protected $fillable = ['id_booking', 'id_wisatawan', 'id_guide', 'rating', 'komentar'];
-    protected $casts = ['rating' => 'integer'];
+    protected $fillable = ['id_booking', 'id_wisatawan', 'id_guide', 'rating', 'rating_paket', 'komentar'];
+    protected $casts = ['rating' => 'integer', 'rating_paket' => 'integer'];
 
     public function booking()
     {

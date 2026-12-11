@@ -9,7 +9,7 @@
             <i class="fa-solid fa-arrow-left mr-1"></i> Ulasan saya
         </a>
 
-        <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">Beri rating untuk guide</h1>
+        <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">Beri rating untuk tour kamu</h1>
 
         @if (session('error'))
             <div role="alert" class="mt-5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm px-4 py-3">{{ session('error') }}</div>
@@ -32,7 +32,7 @@
         </div>
 
         <div class="mt-4 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-            <p class="text-sm text-slate-500">Bagaimana tour kamu? Penilaianmu membantu wisatawan lain memilih guide. Ulasan tidak bisa diubah setelah dikirim.</p>
+            <p class="text-sm text-slate-500">Bagaimana tour kamu? Penilaianmu membantu wisatawan lain memilih guide dan paket. Ulasan tidak bisa diubah setelah dikirim.</p>
             <div class="mt-4">
                 @include('partials.form-ulasan', ['dari' => 'ulasan'])
             </div>

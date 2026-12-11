@@ -34,7 +34,7 @@
   {{-- NAVBAR --}}
 <style>
     .gg-sticky { position: sticky; top: 0; z-index: 40; }
-    .gg-header { position: relative; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-bottom: 1px solid #f1f5f9; }
+        .gg-header { position: relative; z-index: 5; background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border-bottom: 1px solid #f1f5f9; }
     .gg-bar { max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
     .gg-logo { display: flex; align-items: center; order: 1; }
     .gg-nav { order: 3; width: 100%; display: flex; justify-content: center; gap: 24px; padding-bottom: 4px; }
@@ -59,6 +59,46 @@
         40% { transform: rotate(-8deg); }
     }
     @media (prefers-reduced-motion: reduce) { .gg-bell-on i { animation: none; } }
+
+        /* ===== Dropdown profil ===== */
+    .gg-profil { position: relative; }
+    .gg-profil-btn { display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 999px;
+                     border: 1px solid #e2e8f0; background: #fff; cursor: pointer; color: #133961;
+                     font-weight: 700; font-size: 14px; transition: border-color .2s, box-shadow .2s; }
+    .gg-profil-btn:hover,
+    .gg-profil-btn[aria-expanded="true"] { border-color: #f26522; box-shadow: 0 0 0 3px rgba(242,101,34,.15); }
+    .gg-caret { font-size: 10px; color: #94a3b8; transition: transform .2s; }
+    .gg-profil-btn[aria-expanded="true"] .gg-caret { transform: rotate(180deg); color: #f26522; }
+    .gg-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #1e5288; color: #fff;
+                 display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+
+    .gg-menu { position: absolute; right: 0; top: calc(100% + 12px); width: 270px; max-width: 90vw; padding: 8px;
+               background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+               box-shadow: 0 24px 48px -16px rgba(19,57,97,.35);
+               opacity: 0; visibility: hidden; transform: translateY(-6px);
+               transition: opacity .18s, transform .18s, visibility .18s; z-index: 60; }
+    .gg-menu.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
+
+    .gg-menu-head { padding: 10px 12px 12px; margin-bottom: 6px; border-bottom: 1px solid #f1f5f9; }
+    .gg-menu-head strong { display: block; color: #133961; font-size: 14px; font-weight: 800;
+                           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gg-menu-head span { display: block; color: #64748b; font-size: 12px; font-weight: 500;
+                         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gg-role { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; background: #fff3ec;
+               color: #f26522; font-size: 11px; font-weight: 800; font-style: normal; text-transform: capitalize; }
+
+    .gg-menu a, .gg-menu .gg-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px;
+                                         border: 0; border-radius: 10px; background: none; cursor: pointer; text-align: left;
+                                         color: #334155; font-size: 14px; font-weight: 600; text-decoration: none; }
+    .gg-menu a i, .gg-menu .gg-menu-item i { width: 18px; text-align: center; color: #1e5288; transition: color .15s; }
+    .gg-menu a:hover { background: #fff3ec; color: #f26522; }
+    .gg-menu a:hover i { color: #f26522; }
+    .gg-menu hr { border: 0; border-top: 1px solid #f1f5f9; margin: 6px 0; }
+    .gg-menu .gg-keluar, .gg-menu .gg-keluar i { color: #dc2626; }
+    .gg-menu .gg-keluar:hover { background: #fef2f2; }
+
+    @media (max-width: 639px) { .gg-profil-nama { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .gg-menu, .gg-caret { transition: none; } }
 
     @media (min-width: 768px) {
         .gg-bar { flex-wrap: nowrap; height: 80px; padding-top: 0; padding-bottom: 0; }
@@ -101,47 +141,26 @@
 
         {{-- Logo --}}
         <a href="{{ route('home') }}" class="gg-logo">
-    @if(file_exists(public_path('images/logonew.png')))
-        <img src="{{ asset('images/logonew.png') }}" alt="GoGuide"
-             style="height:100px; width:auto; max-width:200px; object-fit:contain;">
-    @else
-        <span style="font-weight:800; font-size:24px; color:#1e5288;">Go<span style="color:#f26522;">Guide</span></span>
-    @endif
-</a>
+            @if(file_exists(public_path('images/logonew.png')))
+                <img src="{{ asset('images/logonew.png') }}" alt="GoGuide"
+                     style="height:100px; width:auto; max-width:200px; object-fit:contain;">
+            @else
+                <span style="font-weight:800; font-size:24px; color:#1e5288;">Go<span style="color:#f26522;">Guide</span></span>
+            @endif
+        </a>
 
-        
-
-        {{-- Login / Booking Saya --}}
+        {{-- Lonceng, profil / Login --}}
         <div class="gg-actions">
             @auth
-    <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}" class="gg-link">Dashboard</a>
-    @if(auth()->user()->role === 'wisatawan' && Route::has('bookings.index'))
-    <a href="{{ route('bookings.index') }}" class="gg-link">Booking Saya</a>
-        <a href="{{ route('ulasan.index') }}" class="gg-link">Ulasan Saya</a>
-@endif
-@php $notifBelumDibaca = \App\Models\Notifikasi::where('id_user', auth()->id())->where('dibaca', false)->count(); @endphp
-<a href="{{ route('notifikasi.index') }}" class="gg-link gg-bell {{ $notifBelumDibaca > 0 ? 'gg-bell-on' : '' }}" style="position:relative;" aria-label="Notifikasi{{ $notifBelumDibaca ? ', ' . $notifBelumDibaca . ' belum dibaca' : '' }}">
-    <i class="fa-solid fa-bell"></i>
-    @if ($notifBelumDibaca > 0)
-        <span style="position:absolute; top:-8px; right:-10px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#f26522; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">{{ $notifBelumDibaca > 99 ? '99+' : $notifBelumDibaca }}</span>
-    @endif
-</a>
-    <a href="{{ route('profile.edit') }}" class="gg-link" style="display:flex; align-items:center; gap:8px;">
-    @if(auth()->user()->photo_url)
-        <img src="{{ auth()->user()->photo_url }}" alt=""
-             style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
-    @else
-        <span style="width:32px; height:32px; border-radius:50%; background:#1e5288; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;">
-            {{ auth()->user()->initials }}
-        </span>
-    @endif
-    Profil
-</a>
-    
-    <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                    @csrf
-                    <button type="submit" class="gg-btn-outline">Logout</button>
-                </form>
+                @php $notifBelumDibaca = \App\Models\Notifikasi::where('id_user', auth()->id())->where('dibaca', false)->count(); @endphp
+                <a href="{{ route('notifikasi.index') }}" class="gg-link gg-bell {{ $notifBelumDibaca > 0 ? 'gg-bell-on' : '' }}" style="position:relative;" aria-label="Notifikasi{{ $notifBelumDibaca ? ', ' . $notifBelumDibaca . ' belum dibaca' : '' }}">
+                    <i class="fa-solid fa-bell"></i>
+                    @if ($notifBelumDibaca > 0)
+                        <span style="position:absolute; top:-8px; right:-10px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#f26522; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">{{ $notifBelumDibaca > 99 ? '99+' : $notifBelumDibaca }}</span>
+                    @endif
+                </a>
+
+                @include('partials.menu-profil')
             @else
                 <a href="{{ route('login') }}" class="gg-link">Login</a>
                 <a href="{{ route('register') }}" class="gg-btn-orange">Daftar</a>
@@ -154,6 +173,7 @@
     @include('partials.menubar')
 @endif
 </div>
+
     {{-- ISI HALAMAN --}}
     @yield('content')
 

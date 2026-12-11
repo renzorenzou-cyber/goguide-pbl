@@ -44,6 +44,19 @@ class PaketWisata extends Model
             ->orderBy('id_foto');
     }
 
+        /** Semua ulasan untuk paket ini (lewat booking). Dipakai menghitung rating paket tanpa tabel baru. */
+    public function ulasan()
+    {
+        return $this->hasManyThrough(
+            Ulasan::class,   // tabel tujuan
+            Booking::class,  // tabel perantara
+            'id_paket',      // kolom di booking yang menunjuk ke paket
+            'id_booking',    // kolom di ulasan yang menunjuk ke booking
+            'id_paket',      // primary key paket
+            'id_booking'     // primary key booking
+        );
+    }
+
         /** Durasi paket dalam menit, dibaca dari teks seperti "8 jam" atau "2,5 jam". */
     public function durasiMenit(): int
     {

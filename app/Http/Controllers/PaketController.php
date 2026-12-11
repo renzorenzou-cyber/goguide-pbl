@@ -59,16 +59,25 @@ class PaketController extends Controller
         return view('paket.index', compact('pakets', 'areas', 'areaDipilih', 'adaSemuaCocok'));
     }
 
-    public function show(Request $request, PaketWisata $paket)
+        public function show(Request $request, PaketWisata $paket)
     {
         abort_unless($paket->status === 'Aktif', 404);
 
         $paket->load('objek.area', 'objek.kategori');
 
-        $guides = $paket->guide()->disetujui()->orderByDesc('rating')->get();
+        // tour_selesai = jumlah tour yang sudah diselesaikan guide (ditampilkan di kartu guide)
+        $guides = $paket->guide()->disetujui()
+            ->withCount(['booking as tour_selesai' => fn ($q) => $q->where('status', 'selesai')])
+            ->orderByDesc('rating')
+            ->get();
         foreach ($guides as $g) {
             $g->tanggal_terdekat = $g->tanggalTersedia();
         }
+
+        
+                // Rating wisata dihitung dari kolom rating_paket (bukan rating guide)
+        $ratingPaket  = $paket->ulasan()->whereNotNull('ulasan.rating_paket')->avg('ulasan.rating_paket');
+        $jumlahUlasan = $paket->ulasan()->whereNotNull('ulasan.rating_paket')->count();
 
         // Cek ketersediaan (dijalankan bila guide atau tanggal dikirim lewat form)
         $hasil = null;
@@ -93,8 +102,11 @@ class PaketController extends Controller
                     : [false, 'Guide tersebut tidak menangani paket ini.'];
             }
         }
-                $rencana = $paket->rencanaKunjungan(config('goguide.jam_mulai_default', '08:00'));
 
-                return view('paket.show', compact('paket', 'guides', 'hasil', 'guidePilihan', 'rencana'));  
+        $rencana = $paket->rencanaKunjungan(config('goguide.jam_mulai_default', '08:00'));
+
+        return view('paket.show', compact(
+            'paket', 'guides', 'hasil', 'guidePilihan', 'rencana', 'ratingPaket', 'jumlahUlasan'
+        ));
     }
 }

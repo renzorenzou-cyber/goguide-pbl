@@ -72,13 +72,16 @@ class UlasanController extends Controller
             return back()->with('error', 'Kamu sudah memberi ulasan untuk booking ini.');
         }
 
-        $data = $request->validate([
-            'rating'   => ['required', 'integer', 'between:1,5'],
-            'komentar' => ['nullable', 'string', 'max:500'],
+                $data = $request->validate([
+            'rating'       => ['required', 'integer', 'between:1,5'],
+            'rating_paket' => ['required', 'integer', 'between:1,5'],
+            'komentar'     => ['nullable', 'string', 'max:500'],
         ], [
-            'rating.required' => 'Pilih jumlah bintang dulu.',
-            'rating.between'  => 'Rating harus 1 sampai 5 bintang.',
-            'komentar.max'    => 'Komentar maksimal 500 karakter.',
+            'rating.required'       => 'Pilih bintang untuk guide dulu.',
+            'rating.between'        => 'Rating guide harus 1 sampai 5 bintang.',
+            'rating_paket.required' => 'Pilih bintang untuk wisatanya dulu.',
+            'rating_paket.between'  => 'Rating wisata harus 1 sampai 5 bintang.',
+            'komentar.max'          => 'Komentar maksimal 500 karakter.',
         ]);
 
         try {
@@ -88,6 +91,7 @@ class UlasanController extends Controller
                     'id_wisatawan' => $wisatawan->id_wisatawan,
                     'id_guide'     => $booking->id_guide,
                     'rating'       => (int) $data['rating'],
+                    'rating_paket' => (int) $data['rating_paket'],   // BARU
                     'komentar'     => trim($data['komentar'] ?? '') ?: null,
                 ]);
 
@@ -109,7 +113,7 @@ class UlasanController extends Controller
                 'id_booking' => $booking->id_booking,
                 'jenis'      => 'ulasan_baru',
                 'judul'      => 'Ulasan baru',
-                'isi'        => "{$nama} memberi {$data['rating']} bintang untuk tour {$booking->paket?->nama_paket} ({$booking->kode_booking}).",
+                'isi'        => "{$nama} memberi {$data['rating']} bintang untuk kamu dan {$data['rating_paket']} bintang untuk paket {$booking->paket?->nama_paket} ({$booking->kode_booking}).",
                 'dibaca'     => false,
             ]);
         }

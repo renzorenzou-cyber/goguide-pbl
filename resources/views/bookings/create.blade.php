@@ -46,7 +46,7 @@
                         <div>
                             <label for="jumlah_peserta" class="{{ $lbl }}">Jumlah peserta</label>
                             <input id="jumlah_peserta" name="jumlah_peserta" type="number" min="1" max="{{ config('goguide.max_peserta') }}"
-                                   required class="{{ $in }}" value="{{ old('jumlah_peserta', 1) }}">
+                                   required class="{{ $in }}" value="{{ old('jumlah_peserta', $peserta ?? 1) }}">
                         </div>
                     </div>
 

@@ -54,7 +54,12 @@
                                     <p class="font-bold text-slate-900">{{ $b->paket?->nama_paket }}</p>
                                     <p class="text-sm text-slate-600">Guide {{ $b->guide?->nama_guide }} &middot; {{ $b->tanggal_booking->locale('id')->translatedFormat('d M Y') }}</p>
                                 </div>
-                                @include('partials.bintang', ['nilai' => $b->ulasan->rating])
+                                                                <div class="space-y-1 text-xs text-slate-500">
+                                    <div class="flex items-center justify-end gap-2">Guide @include('partials.bintang', ['nilai' => $b->ulasan->rating])</div>
+                                    @if ($b->ulasan->rating_paket)
+                                        <div class="flex items-center justify-end gap-2">Wisata @include('partials.bintang', ['nilai' => $b->ulasan->rating_paket])</div>
+                                    @endif
+                                </div>
                             </div>
                             @if ($b->ulasan->komentar)
                                 <p class="mt-2 text-sm text-slate-600">{!! nl2br(e($b->ulasan->komentar)) !!}</p>

@@ -53,16 +53,7 @@
                 <span class="text-brand-orange font-bold text-sm uppercase tracking-wider">Paket Wisata</span>
                 <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Pilih Paket Perjalananmu</h2>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('home') }}#paket"
-                   class="px-4 py-2 rounded-xl text-xs font-bold {{ !request('area') ? 'bg-brand-blue text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Semua</a>
-                @foreach($areas as $area)
-                    <a href="{{ route('home', ['area' => $area->id_area]) }}#paket"
-                       class="px-4 py-2 rounded-xl text-xs font-bold {{ request('area') == $area->id_area ? 'bg-brand-blue text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                        {{ $area->nama_area }}
-                    </a>
-                @endforeach
-            </div>
+          
         </div>
 
         @if(request('q'))

@@ -42,10 +42,11 @@ class BookingController extends Controller
         $this->hanyaWisatawan($request);
         $this->batalkanKedaluwarsa();
 
-        $q = $request->validate([
+                $q = $request->validate([
             'paket'   => ['required', 'integer'],
             'guide'   => ['required', 'integer'],
             'tanggal' => ['required', 'date_format:Y-m-d'],
+            'peserta' => ['nullable', 'integer', 'min:1', 'max:' . config('goguide.max_peserta')],   // BARU
         ]);
 
         $paket = PaketWisata::aktif()->findOrFail($q['paket']);
@@ -61,6 +62,7 @@ class BookingController extends Controller
     'paket'     => $paket,
     'guide'     => $guide,
     'tanggal'   => Carbon::createFromFormat('Y-m-d', $q['tanggal'])->startOfDay(),
+    'peserta'   => (int) ($q['peserta'] ?? 1),   // BARU
     'durasiJam' => $this->durasiJam($paket),
     'telepon'   => $this->wisatawanDari($request->user())->telepon ?: $request->user()->phone,
 ]);
