@@ -64,7 +64,7 @@
     $guideTampil = $guideAll->take(3);
     $guideSisa   = max(0, $totalGuide - $guideTampil->count());
 @endphp
-<article class="group h-full flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg shadow-slate-200/70 hover:shadow-xl hover:-translate-y-0.5 transition">
+<article class="group h-full flex flex-col bg-white rounded-2xl overflow-hidden shadow-lg shadow-slate-200/70 ring-1 ring-transparent hover:ring-[#f26522]/60 hover:shadow-xl hover:shadow-orange-200/70 hover:bg-orange-50/40 hover:-translate-y-0.5 transition duration-300">
 
     {{-- Foto + badge --}}
     <a href="{{ route('paket.show', $p->id_paket) }}" class="relative block h-60 overflow-hidden bg-slate-100">
@@ -121,7 +121,7 @@
         </p>
 
         <h3 class="mt-1.5 text-xl font-extrabold text-slate-900 leading-snug">
-            <a href="{{ route('paket.show', $p->id_paket) }}" class="hover:text-brand-blue">{{ $p->nama_paket }}</a>
+            <a href="{{ route('paket.show', $p->id_paket) }}" class="group-hover:text-brand-orange transition-colors">{{ $p->nama_paket }}</a>
         </h3>
 
         {{-- Objek wisata --}}
@@ -194,10 +194,10 @@
         <span class="block text-[11px] font-medium text-slate-500 leading-tight">/ orang</span>
     </div>
     <a href="{{ route('paket.show', $p->id_paket) }}"
-       class="group/btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-brand-orange hover:bg-orange-600 text-white text-[13px] font-bold shadow-md shadow-orange-500/25 transition whitespace-nowrap">
-        Lihat Paket &amp; Guide
-        <i class="fa-solid fa-arrow-right text-[11px] transition-transform group-hover/btn:translate-x-0.5"></i>
-    </a>
+   class="group/btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-brand-blue/10 text-brand-blue hover:bg-brand-orange hover:text-white hover:shadow-md hover:shadow-orange-500/30 text-[13px] font-bold transition-colors duration-200 whitespace-nowrap">
+    Lihat Paket &amp; Guide
+    <i class="fa-solid fa-arrow-right text-[11px] transition-transform group-hover/btn:translate-x-0.5"></i>
+</a>
 </div>
     </div>
 </article>
