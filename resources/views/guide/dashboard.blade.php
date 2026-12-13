@@ -93,21 +93,43 @@
             </div>
         </div>
 
-                {{-- Fee --}}
-        <div class="grid sm:grid-cols-3 gap-4 mt-4">
+                {{-- Pendapatan fee per bulan (rumus sama dengan Laporan dan Rekap Fee admin) --}}
+        <div class="mt-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 class="font-bold text-slate-900">Pendapatan Fee</h2>
+                <p class="text-xs text-slate-500">Dari tour berstatus selesai pada bulan yang dipilih, sama dengan data Laporan dan Rekap Fee di admin.</p>
+                <p class="text-xs text-slate-500">Fee sudah mencakup: {{ implode(', ', config('goguide.komponen_fee', [])) }}.</p>
+            </div>
+            <form method="GET" action="{{ route('guide.dashboard') }}">
+                <select name="bulan" onchange="this.form.submit()"
+                        class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-orange focus:ring-brand-orange">
+                    @foreach($pilihanBulan as $m)
+                        <option value="{{ $m->format('Y-m') }}" @selected($m->format('Y-m') === $bulan->format('Y-m'))>
+                            {{ $m->locale('id')->translatedFormat('F Y') }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-3">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-                <p class="text-xs text-slate-500">Perkiraan fee tour mendatang</p>
-                <p class="text-2xl font-extrabold text-brand-blue mt-1">Rp {{ number_format($fee['perkiraan'], 0, ',', '.') }}</p>
-                <p class="text-[11px] text-slate-400 mt-1">Dari booking yang sudah dikonfirmasi.</p>
+                <p class="text-xs text-slate-500">Total fee bulan ini</p>
+                <p class="text-2xl font-extrabold text-brand-blue mt-1">Rp {{ number_format($fee['total'], 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-400 mt-1">{{ $fee['tour'] }} tour selesai</p>
             </div>
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-                <p class="text-xs text-slate-500">Fee menunggu dibayar</p>
-                <p class="text-2xl font-extrabold text-yellow-500 mt-1">Rp {{ number_format($fee['belum'], 0, ',', '.') }}</p>
-                <p class="text-[11px] text-slate-400 mt-1">Tour sudah selesai, fee belum ditransfer admin.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-                <p class="text-xs text-slate-500">Fee sudah diterima</p>
+                <p class="text-xs text-slate-500">Sudah diterima</p>
                 <p class="text-2xl font-extrabold text-green-600 mt-1">Rp {{ number_format($fee['sudah'], 0, ',', '.') }}</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                <p class="text-xs text-slate-500">Menunggu dibayar</p>
+                <p class="text-2xl font-extrabold text-yellow-500 mt-1">Rp {{ number_format($fee['belum'], 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-400 mt-1">Tour selesai, fee belum ditransfer admin.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                <p class="text-xs text-slate-500">Perkiraan tour mendatang</p>
+                <p class="text-2xl font-extrabold text-brand-orange mt-1">Rp {{ number_format($fee['perkiraan'], 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-400 mt-1">Booking dikonfirmasi bulan ini.</p>
             </div>
         </div>
 
@@ -152,8 +174,49 @@
         <div class="grid lg:grid-cols-2 gap-6 mt-8">
             {{-- Jadwal layanan --}}
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+                                @php
+                    $jamMulai   = substr((string) ($guide->jam_layanan_mulai ?: '08:00'), 0, 5);
+                    $jamSelesai = substr((string) ($guide->jam_layanan_selesai ?: '17:00'), 0, 5);
+                    $inJam = 'mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20';
+                @endphp
                 <h2 class="font-bold text-slate-900">Jadwal Layanan</h2>
-                <p class="text-xs text-slate-500 mb-3">Tanggal aktif yang akan datang.</p>
+                <p class="text-xs text-slate-500">Tanggal aktif yang akan datang.</p>
+
+                <div class="mt-3 mb-3 flex items-center justify-between gap-3 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
+                    <div>
+                        <p class="text-[11px] text-slate-500">Jam layanan</p>
+                        <p class="font-extrabold text-slate-900">
+                            <i class="fa-regular fa-clock text-brand-orange mr-1"></i>{{ str_replace(':', '.', $jamMulai) }} - {{ str_replace(':', '.', $jamSelesai) }}
+                        </p>
+                    </div>
+                    <button type="button" onclick="document.getElementById('form-jam').classList.toggle('hidden')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 hover:border-brand-blue hover:text-brand-blue">
+                        <i class="fa-solid fa-pen mr-1"></i> Edit
+                    </button>
+                </div>
+
+                <form id="form-jam" method="POST" action="{{ route('guide.jadwal.jam') }}"
+                      class="{{ $errors->has('jam_mulai') || $errors->has('jam_selesai') ? '' : 'hidden' }} mb-4 rounded-xl border border-slate-200 p-4">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="dari" value="dashboard">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="jam_mulai" class="text-xs font-semibold text-slate-700">Jam mulai</label>
+                            @include('partials.pilih-jam', ['id' => 'jam_mulai', 'name' => 'jam_mulai', 'nilai' => old('jam_mulai', $jamMulai), 'class' => $inJam])
+                        </div>
+                        <div>
+                            <label for="jam_selesai" class="text-xs font-semibold text-slate-700">Jam selesai</label>
+                            @include('partials.pilih-jam', ['id' => 'jam_selesai', 'name' => 'jam_selesai', 'nilai' => old('jam_selesai', $jamSelesai), 'class' => $inJam])
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2">Berlaku untuk semua tanggal aktif mendatang yang belum dipesan.</p>
+                    <div class="mt-3 flex justify-end gap-2">
+                        <button type="button" onclick="document.getElementById('form-jam').classList.add('hidden')"
+                                class="px-4 py-2 rounded-lg text-xs font-bold border border-slate-300">Batal</button>
+                        <button class="px-4 py-2 rounded-lg text-xs font-bold bg-brand-blue text-white">Simpan</button>
+                    </div>
+                </form>
                 <div class="flex flex-wrap gap-2">
                     @forelse($jadwal as $j)
                         @php $terpesan = in_array($j->tanggal_aktif->toDateString(), $tanggalTerpesan, true); @endphp
@@ -212,8 +275,11 @@
                                     @if ($b->status === 'selesai')
                                         <span class="font-semibold">Rp {{ number_format($b->fee_guide, 0, ',', '.') }}</span>
                                         <p class="text-[11px] font-bold {{ $b->status_bayar_guide === 'sudah' ? 'text-green-600' : 'text-yellow-600' }}">
-                                            {{ $b->status_bayar_guide === 'sudah' ? 'Sudah dibayar' : 'Belum dibayar' }}
+                                        {{ $b->status_bayar_guide === 'sudah' ? 'Sudah dibayar' : 'Belum dibayar' }}
                                         </p>
+                                        @if ($b->status_bayar_guide === 'sudah' && $b->bukti_bayar_guide)
+                                            <a href="{{ route('bukti-fee.show', $b->id_booking) }}" target="_blank" class="text-[11px] font-bold text-brand-blue underline">Lihat bukti</a>
+                                        @endif
                                     @elseif ($b->status === 'dikonfirmasi')
                                         <span class="font-semibold">Rp {{ number_format($b->fee_guide, 0, ',', '.') }}</span>
                                         <p class="text-[11px] font-bold text-sky-600">Menunggu tour selesai</p>

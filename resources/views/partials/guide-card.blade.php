@@ -12,8 +12,6 @@
     $kategori   = $g->paket->flatMap(fn ($p) => $p->objek)->pluck('kategori.nama_kategori')->filter()->unique()->take(2)->values();
     $namaBahasa = $g->bahasa->pluck('nama_bahasa');
     $berlisensi = filled($g->sertifikat_file);
-    // Tombol bergantian navy / orange seperti di desain. Samakan jadi satu warna dengan mengganti baris ini.
-    $warnaTombol = $idx % 2 === 0 ? 'bg-brand-darkBlue hover:bg-brand-blue' : 'bg-brand-orange hover:bg-orange-600';
 @endphp
 <article class="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition">
     {{-- Foto + badge --}}
@@ -72,8 +70,8 @@
             <span class="inline-flex items-center gap-2 text-sm font-bold text-slate-800">
                 <i class="fa-solid fa-briefcase text-slate-500 text-xs"></i> {{ $jmlPaket }} Paket Ditangani
             </span>
-            <a href="{{ route('guides.show', $g) }}"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg {{ $warnaTombol }} text-white text-sm font-bold transition shrink-0">
+                        <a href="{{ route('guides.show', $g) }}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-blue/10 text-brand-blue hover:bg-brand-orange hover:text-white text-sm font-bold transition-colors shrink-0">
                 Lihat Profil <i class="fa-solid fa-arrow-right text-xs"></i>
             </a>
         </div>

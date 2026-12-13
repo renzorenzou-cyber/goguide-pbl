@@ -1,6 +1,7 @@
 @extends('layouts.site')
 
 @section('title', 'Masuk / Daftar - GoGuide')
+@section('navbar_overlay', '1')
 
 @section('content')
 @php
@@ -29,7 +30,7 @@
     .ga-blob  { animation: gaBlob 9s ease-in-out infinite; }
     .ga-rise  { animation: gaRise .7s cubic-bezier(.2,.8,.2,1) both; }
 
-    .ga-wrap { position: relative; width: 100%; max-width: 900px; min-height: 700px; margin: 0 auto;
+    .ga-wrap { position: relative; width: 100%; max-width: 900px; min-height: 640px; margin: 0 auto;
                background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 28px; overflow: hidden;
                box-shadow: 0 25px 60px -12px rgba(19,57,97,.28); }
 
@@ -141,7 +142,7 @@
     }
 </style>
 
-<section class="ga-section relative overflow-hidden py-10 sm:py-14"
+<section class="ga-section relative overflow-hidden pt-28 pb-14"
          :class="{ 'is-register': mode === 'register' }"
          x-data="{
             mode: '{{ $mode }}',

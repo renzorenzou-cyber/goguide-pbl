@@ -24,5 +24,8 @@ return [
     ],
 
     // Indikator kelayakan guide (proposal 6.3.4): minimal pengalaman (tahun) bila tidak bersertifikat
-    'min_pengalaman_tahun' => 1,
+        'min_pengalaman_tahun' => 1,
+
+    // Komponen yang sudah tercakup di fee guide (tampil di info pendaftaran, dashboard, dan email)
+    'komponen_fee' => ['Jasa guide', 'Mobil', 'Bahan bakar', 'Biaya makan', 'Tiket masuk', 'Parkir', 'Bayar tol'],
 ];

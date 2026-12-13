@@ -19,13 +19,12 @@ class RegistrasiController extends Controller
     public const TINGKAT = ['Dasar', 'Menengah', 'Mahir', 'Fasih'];
 
     public function create()
-    {
-                return view('guide.daftar', [
-            'bahasas' => Bahasa::orderBy('nama_bahasa')->get(),
-            'tingkat' => self::TINGKAT,
-            'pakets'  => PaketWisata::aktif()->orderBy('nama_paket')->get(),
-        ]);
-    }
+{
+    return view('guide.daftar', [
+        'bahasas' => Bahasa::orderBy('nama_bahasa')->get(),
+        'tingkat' => self::TINGKAT,
+    ]);
+}
 
     public function store(Request $request)
     {
@@ -44,6 +43,7 @@ class RegistrasiController extends Controller
             'bahasa.*'          => ['integer', 'exists:bahasa,id_bahasa'],
             'tingkat'           => ['nullable', 'array'],
             'tingkat.*'         => ['in:' . implode(',', self::TINGKAT)],
+            'setuju'            => ['accepted'],
         ], [
             'nama_guide.required'        => 'Nama lengkap wajib diisi.',
             'email.required'             => 'Email wajib diisi.',
@@ -61,6 +61,7 @@ class RegistrasiController extends Controller
             'pengalaman_uraian.required' => 'Ceritakan pengalaman kamu sebagai pemandu.',
             'bahasa.required'            => 'Pilih minimal satu bahasa yang kamu kuasai.',
             'bahasa.min'                 => 'Pilih minimal satu bahasa yang kamu kuasai.',
+            'setuju.accepted'            => 'Centang pernyataan persetujuan untuk melanjutkan pendaftaran.',
         ]);
 
         $email = Str::lower(trim($data['email']));

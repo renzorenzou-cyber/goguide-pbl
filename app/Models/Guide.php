@@ -8,10 +8,11 @@ class Guide extends Model
 {
     protected $table = 'guide';
     protected $primaryKey = 'id_guide';
-    protected $fillable = [
+        protected $fillable = [
         'id_user', 'nama_guide', 'email', 'no_wa', 'no_telepon', 'alamat',
         'bio_singkat', 'bio_lengkap_file', 'sertifikat_file', 'pengalaman', 'tentang_saya', 'foto', 'rating',
         'jam_layanan_mulai', 'jam_layanan_selesai', 'jadwal_otomatis',
+        'status_verifikasi', 'status', 'alasan_penolakan', 'disetujui_oleh', 'tanggal_persetujuan',
     ];
     protected $casts = [
         'rating' => 'decimal:2',

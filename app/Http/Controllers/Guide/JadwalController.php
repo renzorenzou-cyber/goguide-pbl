@@ -136,7 +136,7 @@ class JadwalController extends Controller
             ->when($terpesan, fn ($q) => $q->whereNotIn('tanggal_aktif', $terpesan))
             ->update(['jam_mulai' => $data['jam_mulai'], 'jam_selesai' => $data['jam_selesai']]);
 
-        return redirect()->route('guide.jadwal')
+        return redirect()->route($request->input('dari') === 'dashboard' ? 'guide.dashboard' : 'guide.jadwal')
             ->with('success', "Jam layanan diubah ke {$data['jam_mulai']} - {$data['jam_selesai']}" . ($diubah ? " ({$diubah} tanggal aktif ikut diperbarui)." : '.'));
     }
 
@@ -190,30 +190,31 @@ class JadwalController extends Controller
     }
 
     public function destroy(Request $request, $id)
-    {
-        $guide = $request->user()->guide;
-        abort_unless($guide, 403);
+{
+    $guide = $request->user()->guide;
+    abort_unless($guide, 403);
 
-            if ($guide->jadwal_otomatis) {
-            // Jadwal otomatis hidup: tanggal dijadikan libur (bukan dihapus) supaya tidak diaktifkan ulang
-            $j->update(['status' => 'Tidak Tersedia', 'keterangan' => 'Libur']);
+    $j = JadwalGuide::where('id_guide', $guide->id_guide)->findOrFail($id);
 
-            return back()->with('success', 'Tanggal ' . $j->tanggal_aktif->format('d M Y') . ' dijadikan libur. Jadwal otomatis tidak akan mengaktifkannya lagi.');
-        }
+    $adaBooking = $guide->booking()
+        ->where('status', '!=', 'dibatalkan')
+        ->whereDate('tanggal_booking', $j->tanggal_aktif->toDateString())
+        ->exists();
 
-        $j = JadwalGuide::where('id_guide', $guide->id_guide)->findOrFail($id);
-
-        $adaBooking = $guide->booking()
-            ->where('status', '!=', 'dibatalkan')
-            ->whereDate('tanggal_booking', $j->tanggal_aktif->toDateString())
-            ->exists();
-
-        if ($adaBooking) {
-            return back()->with('error', 'Tanggal ' . $j->tanggal_aktif->format('d M Y') . ' sudah dipesan wisatawan, jadi tidak bisa dihapus.');
-        }
-
-        $j->delete();
-
-        return back()->with('success', 'Tanggal ' . $j->tanggal_aktif->format('d M Y') . ' dihapus dari jadwal.');
+    if ($adaBooking) {
+        return back()->with('error', 'Tanggal ' . $j->tanggal_aktif->format('d M Y') . ' sudah dipesan wisatawan, jadi tidak bisa dihapus.');
     }
+
+    if ($guide->jadwal_otomatis) {
+        // Jadwal otomatis hidup: tanggal dijadikan libur (bukan dihapus) supaya tidak diaktifkan ulang
+        $j->update(['status' => 'Tidak Tersedia', 'keterangan' => 'Libur']);
+
+        return back()->with('success', 'Tanggal ' . $j->tanggal_aktif->format('d M Y') . ' dijadikan libur. Jadwal otomatis tidak akan mengaktifkannya lagi.');
+    }
+
+    $tgl = $j->tanggal_aktif->format('d M Y');
+    $j->delete();
+
+    return back()->with('success', 'Tanggal ' . $tgl . ' dihapus dari jadwal.');
+}
 }

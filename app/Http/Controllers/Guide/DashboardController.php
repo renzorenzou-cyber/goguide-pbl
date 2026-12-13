@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guide;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
@@ -52,17 +53,36 @@ class DashboardController extends Controller
             ->whereMonth('tanggal_aktif', now()->month)
             ->count();
 
-                // Fee guide: perkiraan dari tour yang sudah dikonfirmasi, lalu fee dari tour selesai
-        $selesai = $booking->where('status', 'selesai');
+                // Pendapatan per bulan: rumus sama dengan Laporan dan Rekap Fee admin
+        // (tour selesai, dikelompokkan menurut tanggal tour, jumlah fee_guide)
+        $bulan    = $this->bulanDipilih($request->query('bulan'));
+        $bulanKey = $bulan->format('Y-m');
+
+        $bookingBulan = $booking->filter(fn ($b) => $b->tanggal_booking->format('Y-m') === $bulanKey);
+        $selesaiBulan = $bookingBulan->where('status', 'selesai');
+
         $fee = [
-            'perkiraan' => (int) $booking->where('status', 'dikonfirmasi')->sum('fee_guide'),
-            'belum'     => (int) $selesai->where('status_bayar_guide', 'belum')->sum('fee_guide'),
-            'sudah'     => (int) $selesai->where('status_bayar_guide', 'sudah')->sum('fee_guide'),
+            'perkiraan' => (int) $bookingBulan->where('status', 'dikonfirmasi')->sum('fee_guide'),
+            'belum'     => (int) $selesaiBulan->where('status_bayar_guide', 'belum')->sum('fee_guide'),
+            'sudah'     => (int) $selesaiBulan->where('status_bayar_guide', 'sudah')->sum('fee_guide'),
+            'tour'      => $selesaiBulan->count(),
         ];
+        $fee['total'] = $fee['belum'] + $fee['sudah'];
+
+        $pilihanBulan = collect(range(0, 11))->map(fn ($i) => now()->startOfMonth()->subMonths($i));
 
         return view('guide.dashboard', compact(
-            'user', 'guide', 'paket', 'masuk', 'riwayat', 'jadwal', 'tanggalTerpesan', 'aktifBulanIni', 'fee'
-
+            'user', 'guide', 'paket', 'masuk', 'riwayat', 'jadwal', 'tanggalTerpesan', 'aktifBulanIni',
+            'fee', 'bulan', 'pilihanBulan'
         ));
+    }
+
+    private function bulanDipilih(?string $nilai): Carbon
+    {
+        try {
+            return Carbon::createFromFormat('Y-m-d', ($nilai ?: now()->format('Y-m')) . '-01')->startOfDay();
+        } catch (\Throwable $e) {
+            return now()->startOfMonth();
+        }
     }
 }

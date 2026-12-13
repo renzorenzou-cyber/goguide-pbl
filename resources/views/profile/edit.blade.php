@@ -99,6 +99,18 @@
                 @error('name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
+                        {{-- Username (khusus guide) --}}
+            @if($user->role === 'guide')
+                <div>
+                    <label for="username" class="text-sm font-semibold text-slate-700">Username</label>
+                    <input id="username" type="text" name="username" value="{{ old('username', $user->username) }}"
+                           autocomplete="off" placeholder="contoh: bagas.guide"
+                           class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-brand-blue focus:ring-brand-blue">
+                    @error('username') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    <p class="text-[11px] text-slate-400 mt-1">Bisa dipakai untuk login selain email. Huruf kecil, angka, titik, atau garis bawah.</p>
+                </div>
+            @endif
+
             {{-- Email --}}
             <div>
                 <label for="email" class="text-sm font-semibold text-slate-700">Email</label>

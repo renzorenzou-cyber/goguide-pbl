@@ -27,8 +27,10 @@ class PaketController extends Controller
 
         $pakets = PaketWisata::aktif()
             ->select('paket_wisata.*')
-            ->with('objek.area')
+            ->with('objek.area', 'objek.kategori')
             ->withCount(['guide as jumlah_guide' => fn ($q) => $q->where('guide.status_verifikasi', 'Terverifikasi')->where('guide.status', 'Aktif')])
+            ->withCount(['ulasan as jumlah_ulasan' => fn ($q) => $q->whereNotNull('rating_paket')])
+            ->withAvg(['ulasan as rating_rata' => fn ($q) => $q->whereNotNull('rating_paket')], 'rating_paket')
             ->when($areaDipilih->isNotEmpty(), function ($q) use ($areaDipilih) {
                 $q->whereHas('objek', fn ($o) => $o->whereIn('objek_wisata.id_area', $areaDipilih))
                   // Jumlah area pilihan yang tercakup paket ini
@@ -65,19 +67,31 @@ class PaketController extends Controller
 
         $paket->load('objek.area', 'objek.kategori');
 
-        // tour_selesai = jumlah tour yang sudah diselesaikan guide (ditampilkan di kartu guide)
         $guides = $paket->guide()->disetujui()
-            ->withCount(['booking as tour_selesai' => fn ($q) => $q->where('status', 'selesai')])
-            ->orderByDesc('rating')
-            ->get();
-        foreach ($guides as $g) {
-            $g->tanggal_terdekat = $g->tanggalTersedia();
-        }
+    ->with(['user', 'bahasa', 'paket.objek.kategori'])
+    ->withCount(['booking as tour_selesai' => fn ($q) => $q->where('status', 'selesai')])
+    ->orderByDesc('rating')
+    ->get();
+foreach ($guides as $g) {
+    $g->tanggal_terdekat = $g->tanggalTersedia();
+    // Spesialisasi diambil dari kategori wisata paket yang ditangani guide
+    $g->spesialis = $g->paket->flatMap(fn ($p) => $p->objek)
+        ->pluck('kategori.nama_kategori')->filter()->unique()->take(3)->implode(', ');
+}
 
         
                 // Rating wisata dihitung dari kolom rating_paket (bukan rating guide)
         $ratingPaket  = $paket->ulasan()->whereNotNull('ulasan.rating_paket')->avg('ulasan.rating_paket');
         $jumlahUlasan = $paket->ulasan()->whereNotNull('ulasan.rating_paket')->count();
+        // Ulasan peserta untuk paket ini (yang ada komentarnya), terbaru dulu
+        $ulasanPaket = $paket->ulasan()
+    ->whereNotNull('ulasan.rating_paket')
+    ->whereNotNull('ulasan.komentar')
+    ->where('ulasan.komentar', '!=', '')
+    ->with('wisatawan')
+    ->orderByDesc('ulasan.created_at')
+    ->limit(30)
+    ->get();
 
         // Cek ketersediaan (dijalankan bila guide atau tanggal dikirim lewat form)
         $hasil = null;
@@ -106,7 +120,7 @@ class PaketController extends Controller
         $rencana = $paket->rencanaKunjungan(config('goguide.jam_mulai_default', '08:00'));
 
         return view('paket.show', compact(
-            'paket', 'guides', 'hasil', 'guidePilihan', 'rencana', 'ratingPaket', 'jumlahUlasan'
-        ));
+    'paket', 'guides', 'hasil', 'guidePilihan', 'rencana', 'ratingPaket', 'jumlahUlasan', 'ulasanPaket'
+));
     }
 }

@@ -31,42 +31,7 @@
                 </div>
             @endif
 
-                        {{-- Info paket dan fee guide --}}
-            @if ($pakets->isNotEmpty())
-                <div class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-7">
-                    <h2 class="font-bold text-slate-900">Paket dan fee guide</h2>
-                    <p class="text-sm text-slate-500 mt-1">
-                        Fee dihitung dari persentase harga paket untuk tiap peserta. Fee satu tour = fee per peserta &times; jumlah peserta.
-                        Setelah akunmu disetujui, kamu memilih paket mana yang ingin kamu tangani.
-                    </p>
-                    <div class="mt-4 overflow-x-auto">
-                        <table class="w-full text-sm">
-                            <thead class="text-xs uppercase text-slate-500 border-b border-slate-100">
-                                <tr>
-                                    <th class="text-left py-2 pr-4">Paket</th>
-                                    <th class="text-left py-2 pr-4">Durasi</th>
-                                    <th class="text-right py-2 pr-4">Harga / peserta</th>
-                                    <th class="text-right py-2 pr-4">Fee guide</th>
-                                    <th class="text-right py-2">Fee / peserta</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                @foreach ($pakets as $p)
-                                    <tr>
-                                        <td class="py-2.5 pr-4 font-semibold text-slate-800">{{ $p->nama_paket }}</td>
-                                        <td class="py-2.5 pr-4 text-slate-600 whitespace-nowrap">{{ $p->durasi }}</td>
-                                        <td class="py-2.5 pr-4 text-right whitespace-nowrap">Rp {{ number_format($p->harga_paket, 0, ',', '.') }}</td>
-                                        <td class="py-2.5 pr-4 text-right">{{ $p->persen_fee_guide ? $p->persen_fee_guide . '%' : '-' }}</td>
-                                        <td class="py-2.5 text-right font-extrabold text-emerald-700 whitespace-nowrap">
-                                            {{ $p->persen_fee_guide ? 'Rp ' . number_format($p->feePerPeserta(), 0, ',', '.') : 'Belum diatur' }}
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            @endif
+                    
 
             <form method="POST" action="{{ route('guide.daftar.store') }}" enctype="multipart/form-data"
                   class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-6">
@@ -154,9 +119,66 @@
                     </div>
                 </div>
 
-                <div class="flex justify-end pt-4 border-t border-slate-100">
-                    <button class="px-6 py-3 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm shadow">Kirim pendaftaran</button>
+                                {{-- Syarat dan info singkat --}}
+                <div id="syarat-guide" class="scroll-mt-28 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                    <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900">
+                        <i class="fa-solid fa-circle-info text-slate-500"></i> Syarat &amp; Info Singkat
+                    </h2>
+                    <div class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-4 text-xs text-slate-600">
+                        <div>
+                            <p class="flex items-center gap-1.5 text-[13px] font-bold text-slate-800">
+                                <i class="fa-regular fa-circle-check text-brand-orange"></i> Syarat
+                            </p>
+                            <ul class="mt-2 list-disc pl-5 space-y-1.5">
+                                <li>Data diri lengkap: nama, alamat, email, dan WhatsApp aktif.</li>
+                                <li>Email belum pernah dipakai untuk akun lain.</li>
+                                <li>Bio singkat dan biografi lengkap (PDF atau Word, maksimal 2 MB).</li>
+                                <li>Pengalaman minimal {{ config('goguide.min_pengalaman_tahun') }} tahun, atau melampirkan sertifikat pemandu.</li>
+                                <li>Menguasai minimal satu bahasa tingkat Menengah ke atas.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="flex items-center gap-1.5 text-[13px] font-bold text-slate-800">
+                                <i class="fa-solid fa-circle-info text-brand-orange"></i> Info Singkat
+                            </p>
+                            <ul class="mt-2 list-disc pl-5 space-y-1.5">
+                                <li>Admin memeriksa pendaftaran, lalu akun login dikirim ke email.</li>
+                                <li>Setelah disetujui, pilih paket yang kamu tangani dan isi jadwal layanan.</li>
+                                <li>Fee dihitung dari persentase harga paket (bawaan 70%) dan dibayar admin setelah tour selesai.</li>
+                                <li>Fee sudah mencakup: {{ implode(', ', config('goguide.komponen_fee', [])) }}.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
+
+                {{-- Persetujuan --}}
+                <label class="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" name="setuju" value="1" required @checked(old('setuju'))
+                           class="mt-0.5 rounded border-slate-300 text-brand-orange focus:ring-brand-orange">
+                    <span>
+                        Saya menyatakan data yang diisi benar serta menyetujui
+                        <a href="#syarat-guide" class="font-semibold text-brand-orange underline">syarat, ketentuan, dan alur kerja</a>
+                        pemandu di GoGuide.
+                    </span>
+                </label>
+
+                <div class="flex justify-end pt-4 border-t border-slate-100">
+                    <button id="btn-kirim-daftar" class="px-6 py-3 rounded-full bg-brand-orange hover:bg-orange-600 text-white font-bold text-sm shadow">Kirim Pendaftaran</button>
+                </div>
+
+                <script>
+                    (function () {
+                        var cek = document.querySelector('input[name="setuju"]');
+                        var btn = document.getElementById('btn-kirim-daftar');
+                        function sinkron() {
+                            btn.disabled = !cek.checked;
+                            btn.classList.toggle('opacity-50', !cek.checked);
+                            btn.classList.toggle('cursor-not-allowed', !cek.checked);
+                        }
+                        cek.addEventListener('change', sinkron);
+                        sinkron();
+                    })();
+                </script>
             </form>
         @endif
     </div>

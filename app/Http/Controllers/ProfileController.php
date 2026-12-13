@@ -22,8 +22,9 @@ class ProfileController extends Controller
         $user = $request->user();
 
         // Rapikan nomor HP: buang spasi, strip, kurung
-        $request->merge([
-            'phone' => preg_replace('/[\s\-().]/', '', (string) $request->input('phone')) ?: null,
+                $request->merge([
+            'phone'    => preg_replace('/[\s\-().]/', '', (string) $request->input('phone')) ?: null,
+            'username' => Str::lower(trim((string) $request->input('username'))) ?: null,
         ]);
 
         $data = $request->validate([
@@ -32,7 +33,11 @@ class ProfileController extends Controller
             'phone' => ['nullable', 'string', 'regex:/^(\+62|62|0)8[0-9]{8,11}$/'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'tentang_saya' => ['nullable', 'string', 'max:1000'],
+            'username' => ['nullable', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9._]+$/', Rule::unique('users', 'username')->ignore($user->id)],
         ], [
+            'username.unique' => 'Username ini sudah dipakai orang lain.',
+            'username.regex'  => 'Username hanya boleh huruf kecil, angka, titik, dan garis bawah (tanpa spasi).',
+            'username.min'    => 'Username minimal 3 karakter.',
             'email.unique'   => 'Email ini sudah dipakai akun lain.',
             'phone.regex'    => 'Nomor HP tidak valid. Contoh: 081234567890 atau +6281234567890.',
             'photo.image'    => 'File harus berupa gambar.',
@@ -48,6 +53,10 @@ class ProfileController extends Controller
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
         ];
+
+            if ($user->role === 'guide' && filled($data['username'] ?? null)) {
+            $update['username'] = $data['username'];
+        }
 
         if ($request->hasFile('photo')) {
             $this->deletePhoto($user->photo);
@@ -66,7 +75,10 @@ class ProfileController extends Controller
 
         $user->update($update);
  if ($user->role === 'guide' && $user->guide) {
-            $user->guide->update(['tentang_saya' => $data['tentang_saya'] ?? null]);
+            $user->guide->update([
+                'tentang_saya' => $data['tentang_saya'] ?? null,
+                'nama_guide'   => $data['name'],
+            ]);
         }
         return back()->with('status', 'profile-updated');
     }

@@ -126,13 +126,19 @@
                                 <td class="px-5 py-3 whitespace-nowrap">
                                     @if ($tab === 'sudah')
                                         {{ $b->tanggal_bayar_guide?->translatedFormat('d M Y H:i') ?? '-' }}
+                                        @if ($b->bukti_bayar_guide)
+                                            <a href="{{ route('bukti-fee.show', $b->id_booking) }}" target="_blank" class="block text-[11px] font-bold text-brand-blue underline">Lihat bukti</a>
+                                        @endif
                                     @else
-                                       <form method="POST" action="{{ route('admin.fee.pay', $b->id_booking) }}"
+    <form method="POST" action="{{ route('admin.fee.pay', $b->id_booking) }}"
+      enctype="multipart/form-data"
       class="form-bayar-fee"
+
       data-nominal="{{ $rp($b->fee_guide) }}"
       data-guide="{{ $b->guide?->nama_guide }}"
       data-kode="{{ $b->kode_booking }}">
     @csrf
+    <input type="file" name="bukti" accept=".jpg,.jpeg,.png,.webp,.pdf" required class="block w-44 text-[11px] mb-1.5">
     <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Tandai dibayar</button>
 </form>
                                     @endif

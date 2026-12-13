@@ -23,7 +23,7 @@ class PaketAdminController extends Controller
     {
         $pakets = PaketWisata::query()
             ->withCount('booking')
-            ->with('objek.area')
+            ->with(['objek.area', 'objek.kategori', 'guide' => fn ($q) => $q->disetujui()->orderByDesc('rating')])
             ->when($request->q, fn ($q, $kw) => $q->where('nama_paket', 'like', "%{$kw}%"))
             ->orderByDesc('id_paket')
             ->paginate(6)

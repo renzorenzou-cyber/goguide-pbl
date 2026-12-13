@@ -16,7 +16,7 @@ class Booking extends Model
         'harga_satuan', 'total_bayar', 'fee_guide',
         'kode_va', 'metode_pembayaran', 'id_transaksi_gateway', 'batas_bayar', 'tanggal_bayar', 'nominal_dibayar',
         'status', 'alasan_batal', 'dikonfirmasi_oleh', 'tanggal_konfirmasi',
-        'status_bayar_guide', 'tanggal_bayar_guide',
+        'status_bayar_guide', 'tanggal_bayar_guide', 'bukti_bayar_guide',
     ];
     protected $casts = [
         'tanggal_transaksi' => 'datetime',

@@ -72,7 +72,7 @@
 
         <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             @forelse($pakets as $p)
-                @include('partials.paket-card', ['p' => $p])
+                @include('partials.paket-card', ['p' => $p, 'idx' => $loop->index])
             @empty
                 <p class="sm:col-span-2 lg:col-span-3 text-center text-slate-500 py-10">Belum ada paket untuk pilihan ini.</p>
             @endforelse

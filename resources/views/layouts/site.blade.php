@@ -25,8 +25,18 @@
     .hero-gradient { background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 50%, #fff7f2 100%); }
     .guide-avatar-ring { box-shadow: 0 0 0 4px #ffffff, 0 0 0 6px #f26522; }
     [x-cloak] { display: none !important; }
+    /* Ruang di kanan dropdown supaya panah tidak menimpa teks (berlaku untuk semua select) */
+    select:not([multiple]):not([size]) { padding-right: 2.25rem !important; }
 </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+    .gg-pill { padding: 6px 12px 6px 16px !important; border-radius: 18px !important; }
+    .gg-pill-logo img { height: 66px; width: auto; max-width: 180px; object-fit: contain; margin: -6px 0; }
+    .gg-pill .gg-actions { gap: 8px !important; }
+    .gg-pill .gg-actions a.gg-link { font-size: 14px !important; padding: 8px 12px !important; }
+    .gg-pill .gg-btn-orange { padding: 9px 20px !important; font-size: 14px !important; }
+</style>
 </head>
 
 <body class="bg-slate-50 font-sans text-slate-800 antialiased selection:bg-brand-orange selection:text-white">
@@ -134,20 +144,65 @@
     }
 </style>
 
+<style>
+    /* ===== Navbar pill melayang (versi final) ===== */
+    .gg-float { position: sticky; top: 0; z-index: 50; padding: 12px 12px 0; }
+    .gg-float.gg-overlay { height: 0; padding: 0 12px; }          /* beranda: navbar menimpa hero */
+    .gg-overlay .gg-pill { position: relative; top: 12px; }
 
-<div class="gg-sticky">
-<header class="gg-header">
-    <div class="gg-bar">
+    .gg-pill { position: relative; max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 16px;
+               padding: 6px 12px 6px 16px; border-radius: 18px;
+              background: rgba(255,255,255,.7);-webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+               border: 1px solid rgba(255,255,255,.7); box-shadow: 0 10px 30px -10px rgba(19,57,97,.35); }
+    .gg-pill-logo { display: flex; align-items: center; flex-shrink: 0; }
+    .gg-pill-logo img { height: 66px; width: auto; max-width: 180px; object-fit: contain; margin: -6px 0; }
+
+    .gg-pill-nav { display: none; margin: 0 auto; gap: 28px; }
+    .gg-pill-nav a { color: #1e293b; font-weight: 600; font-size: 14px; text-decoration: none; transition: color .2s; }
+    .gg-pill-nav a:hover { color: #f26522; }
+
+    .gg-pill .gg-actions { margin-left: auto; gap: 8px; }
+    .gg-pill .gg-actions a.gg-link { font-size: 14px; padding: 8px 12px; }
+    .gg-pill .gg-btn-orange { padding: 9px 20px; font-size: 14px; box-shadow: 0 6px 14px rgba(242,101,34,.28); }
+
+    .gg-burger { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center;
+                 border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: #133961; cursor: pointer; }
+
+    @media (min-width: 768px) {
+        .gg-pill-nav { display: flex; }
+        .gg-burger { display: none; }
+    }
+    @media (max-width: 767px) {
+        .gg-pill-nav.is-open { display: flex; flex-direction: column; gap: 2px; position: absolute; left: 0; right: 0;
+                               top: calc(100% + 8px); padding: 10px; border-radius: 18px; background: #fff;
+                               box-shadow: 0 20px 40px -12px rgba(19,57,97,.4); }
+        .gg-pill-nav.is-open a { padding: 12px 14px; border-radius: 12px; }
+        .gg-pill-nav.is-open a:hover { background: #fff3ec; }
+    }
+</style>
+
+
+</style>
+
+<div class="gg-float @hasSection('navbar_overlay') gg-overlay @endif">
+    <header class="gg-pill">
 
         {{-- Logo --}}
-        <a href="{{ route('home') }}" class="gg-logo">
+        <a href="{{ route('home') }}" class="gg-pill-logo" aria-label="GoGuide">
             @if(file_exists(public_path('images/logonew.png')))
-                <img src="{{ asset('images/logonew.png') }}" alt="GoGuide"
-                     style="height:100px; width:auto; max-width:200px; object-fit:contain;">
+                <img src="{{ asset('images/logonew.png') }}" alt="GoGuide">
             @else
                 <span style="font-weight:800; font-size:24px; color:#1e5288;">Go<span style="color:#f26522;">Guide</span></span>
             @endif
         </a>
+
+        {{-- Menu utama --}}
+        <nav class="gg-pill-nav" id="gg-pill-nav" aria-label="Menu utama">
+            <a href="{{ route('home') }}#paket">Paket Wisata</a>
+            <a href="{{ route('guides.index') }}">Cari Guide</a>
+            <a href="{{ route('home') }}#daftar-guide">Jadi Guide</a>
+            <a href="{{ route('home') }}#kontak">Kontak</a>
+        </nav>
 
         {{-- Lonceng, profil / Login --}}
         <div class="gg-actions">
@@ -156,22 +211,35 @@
                 <a href="{{ route('notifikasi.index') }}" class="gg-link gg-bell {{ $notifBelumDibaca > 0 ? 'gg-bell-on' : '' }}" style="position:relative;" aria-label="Notifikasi{{ $notifBelumDibaca ? ', ' . $notifBelumDibaca . ' belum dibaca' : '' }}">
                     <i class="fa-solid fa-bell"></i>
                     @if ($notifBelumDibaca > 0)
-                        <span style="position:absolute; top:-8px; right:-10px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#f26522; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">{{ $notifBelumDibaca > 99 ? '99+' : $notifBelumDibaca }}</span>
+                        <span style="position:absolute; top:0; right:0; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#f26522; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">{{ $notifBelumDibaca > 99 ? '99+' : $notifBelumDibaca }}</span>
                     @endif
                 </a>
 
                 @include('partials.menu-profil')
             @else
                 <a href="{{ route('login') }}" class="gg-link">Login</a>
-                <a href="{{ route('register') }}" class="gg-btn-orange">Daftar</a>
+                <a href="{{ route('register') }}" class="gg-btn-orange" style="border-radius:999px;">Daftar</a>
             @endauth
-        </div>
 
-    </div>
-</header>
-@if(! $__env->hasSection('own_menubar'))
-    @include('partials.menubar')
-@endif
+            <button type="button" class="gg-burger" id="gg-burger" aria-label="Buka menu" aria-controls="gg-pill-nav" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+</div>
+
+<script>
+    (function () {
+        var b = document.getElementById('gg-burger'), n = document.getElementById('gg-pill-nav');
+        if (!b || !n) return;
+        b.addEventListener('click', function () {
+            var buka = n.classList.toggle('is-open');
+            b.setAttribute('aria-expanded', buka ? 'true' : 'false');
+        });
+        n.addEventListener('click', function (e) { if (e.target.tagName === 'A') n.classList.remove('is-open'); });
+    })();
+</script>
+
 </div>
 
     {{-- ISI HALAMAN --}}

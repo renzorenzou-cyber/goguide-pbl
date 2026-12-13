@@ -110,6 +110,7 @@ public function sertifikat($id)
             . "Login di: " . route('login') . "\n"
             . "Username: {$username}\n"
             . "Password sementara: {$password}\n\n"
+            . 'Fee guide dihitung dari persentase harga paket dan sudah mencakup: ' . implode(', ', config('goguide.komponen_fee', [])) . ".\n\n"
             . "Kamu akan diminta mengganti password saat login pertama. Setelah itu lengkapi paket yang kamu tangani dan jadwal layananmu agar bisa dipesan wisatawan.\n\n"
             . "Salam,\nGo Guide");
 
