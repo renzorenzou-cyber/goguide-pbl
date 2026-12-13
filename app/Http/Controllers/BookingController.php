@@ -379,12 +379,18 @@ class BookingController extends Controller
 
     /** Sama dengan command bookings:cancel-expired, dijalankan juga di sini supaya tidak bergantung pada scheduler. */
     private function batalkanKedaluwarsa(): void
-    {
-        Booking::where('status', 'belum_bayar')
-            ->whereNotNull('batas_bayar')
-            ->where('batas_bayar', '<', now())
-            ->update(['status' => 'dibatalkan', 'alasan_batal' => 'Batas waktu pembayaran terlewati']);
-    }
+{
+    // Lewat batas waktu bayar
+    Booking::where('status', 'belum_bayar')
+        ->whereNotNull('batas_bayar')
+        ->where('batas_bayar', '<', now())
+        ->update(['status' => 'dibatalkan', 'alasan_batal' => 'Batas waktu pembayaran terlewati']);
+
+    // Tanggal tour sudah lewat tapi belum pernah dibayar
+    Booking::where('status', 'belum_bayar')
+        ->whereDate('tanggal_booking', '<', today())
+        ->update(['status' => 'dibatalkan', 'alasan_batal' => 'Tanggal tour terlewati sebelum dibayar']);
+}
 
     private function notif(int $idUser, Booking $booking, string $jenis, string $judul, string $isi): void
     {

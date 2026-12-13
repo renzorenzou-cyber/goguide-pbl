@@ -123,7 +123,9 @@
                         <tbody class="divide-y divide-slate-100">
                             @forelse($riwayat as $b)
                                 <tr>
-                                    <td class="px-5 py-3 font-mono text-xs">{{ $b->kode_booking }}</td>
+                                    <td class="px-5 py-3 font-mono text-xs">
+                                <a href="{{ route('bookings.show', $b->id_booking) }}" class="text-brand-blue hover:text-brand-orange hover:underline">{{ $b->kode_booking }}</a>
+                                    </td>
                                     <td class="px-5 py-3">{{ $b->paket->nama_paket }}</td>
                                     <td class="px-5 py-3">{{ $b->guide->nama_guide }}</td>
                                     <td class="px-5 py-3 whitespace-nowrap">{{ $b->tanggal_booking->format('d M Y') }}</td>
