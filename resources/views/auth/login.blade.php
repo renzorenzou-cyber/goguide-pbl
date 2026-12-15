@@ -5,145 +5,177 @@
 
 @section('content')
 @php
-    $mode    = old('form', $mode ?? 'login');
+    $mode     = old('form', $mode ?? 'login');
     $loginErr = old('form') === 'login';
     $regErr   = old('form') === 'register';
 
-    // Foto background: pakai punya lu kalau ada, kalau nggak pakai cadangan
     $pickBg = function (string $name, string $fallback) {
         foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
-            if (file_exists(public_path("images/auth/$name.$ext"))) {
-                return asset("images/auth/$name.$ext");
-            }
+            if (file_exists(public_path("images/auth/$name.$ext"))) return asset("images/auth/$name.$ext");
         }
         return asset($fallback);
     };
-    $bgLogin    = $pickBg('login-bg', 'images/login-bg.jpg');
-    $bgRegister = $pickBg('register1-bg', 'images/register1-bg.jpg');
+    $bg = $pickBg('login-bg', 'images/hero.jpg');
+
+    try {
+        $jmlGuide    = \App\Models\Guide::disetujui()->count();
+        $ratingGuide = (float) \App\Models\Guide::disetujui()->where('rating', '>', 0)->avg('rating');
+    } catch (\Throwable $e) { $jmlGuide = 0; $ratingGuide = 0; }
+
+    // Tombol sosial aktif kalau route Socialite-nya ada; kalau belum, tampil nonaktif
+    $urlGoogle   = Route::has('auth.google')   ? route('auth.google')   : null;
+    $urlFacebook = Route::has('auth.facebook') ? route('auth.facebook') : null;
+    $attrOff     = 'aria-disabled="true" title="Segera hadir" onclick="return false"';
+    $attrG       = $urlGoogle ? '' : $attrOff;
+    $attrF       = $urlFacebook ? '' : $attrOff;
+
+    $gSvg = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 @endphp
 
 <style>
-    @keyframes gaFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-    @keyframes gaBlob  { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(30px,-20px) scale(1.1); } }
-    @keyframes gaRise  { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .ga-float { animation: gaFloat 3.5s ease-in-out infinite; }
-    .ga-blob  { animation: gaBlob 9s ease-in-out infinite; }
-    .ga-rise  { animation: gaRise .7s cubic-bezier(.2,.8,.2,1) both; }
+    /* =====================================================================
+       KARTU LOGIN / DAFTAR
+       Semua ukuran font & jarak ada di sini, dipakai SAMA oleh form Masuk
+       dan form Daftar, jadi dua-duanya selalu sejajar & simetris.
+       ===================================================================== */
 
-    .ga-wrap { position: relative; width: 100%; max-width: 900px; min-height: 640px; margin: 0 auto;
-               background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 28px; overflow: hidden;
-               box-shadow: 0 25px 60px -12px rgba(19,57,97,.28); }
+    /* ---------- Kartu ---------- */
+    .au-card { position: relative; background: #fff; border-radius: 28px; overflow: hidden;
+               box-shadow: 0 25px 60px -12px rgba(15,23,42,.35);
+               font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
+    .au-card input, .au-card button, .au-card a { font-family: inherit; }
 
-        /* Form (kiri = login, kanan = daftar) */
-    .ga-form { position: absolute; top: 0; left: 0; width: 50%; height: 100%;
-               display: flex; justify-content: center; background: rgba(255,255,255,.94); 
-              /* backdrop-filter: blur(12px); */
-               padding: 24px 28px; overflow-y: auto;
-               visibility: hidden; opacity: 0;
-               transition: transform .65s ease-in-out, opacity .65s ease-in-out, visibility 0s linear .65s; }
+    .au-form  { padding: 28px; display: flex; flex-direction: column; }
+    .au-photo { display: none; }
 
-    /* Login = aktif secara default */
-    .ga-login { z-index: 2; visibility: visible; opacity: 1; transition-delay: 0s, 0s, 0s; }
+    /* HP: tampilkan satu form saja */
+    .au-card:not(.is-reg) .au-f-reg   { display: none; }
+    .au-card.is-reg       .au-f-login { display: none; }
 
-    /* Mode daftar: login geser keluar lalu disembunyikan, daftar geser masuk */
-    .ga-wrap.is-register .ga-login    { transform: translateX(100%); opacity: 0; visibility: hidden;
-                                        transition-delay: 0s, 0s, .65s; }
-    .ga-wrap.is-register .ga-register { transform: translateX(100%); opacity: 1; visibility: visible;
-                                        z-index: 5; transition-delay: 0s, 0s, 0s; }
+    /* ---------- Tipografi (satu skala untuk kedua form) ---------- */
+    .au-back  { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px;
+                font-size: 14px; line-height: 20px; font-weight: 500; color: #64748b; text-decoration: none; transition: color .2s; }
+    .au-back:hover { color: #f26522; }
+    .au-title { margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; color: #0f172a; }
+    .au-sub   { margin: 8px 0 0; font-size: 14px; line-height: 1.6; font-weight: 400; color: #64748b;
+                min-height: calc(1.6em * 2); }              /* selalu muat 2 baris -> posisi elemen di bawahnya sama */
+    .au-status { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: #16a34a; }
 
-    .ga-inner { width: 100%; max-width: 340px; margin: auto; }
+    /* ---------- Tombol sosial ---------- */
+    .au-soswrap { display: flex; gap: 12px; margin-top: 22px; }
+    .au-sos { flex: 1 1 0; min-width: 0; height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px;
+              border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.05);
+              font-size: 14px; font-weight: 600; color: #1e293b; white-space: nowrap; text-decoration: none; transition: border-color .2s; }
+    .au-sos:hover { border-color: #f26522; }
+    .au-sos.off { opacity: .6; cursor: not-allowed; }
+    .au-sos.off:hover { border-color: #e2e8f0; }
+    .au-sos svg, .au-sos i { flex-shrink: 0; }
+    .au-sos i { font-size: 20px; line-height: 1; }
 
-    /* Panel overlay yang bergeser */
-    .ga-overlay-box { position: absolute; top: 0; left: 50%; width: 50%; height: 100%;
-                      overflow: hidden; z-index: 100; transition: transform .65s ease-in-out; }
-    .ga-wrap.is-register .ga-overlay-box { transform: translateX(-100%); }
-    .ga-overlay { position: relative; left: -100%; width: 200%; height: 100%; color: #fff;
-                  background: linear-gradient(135deg, #133961 0%, #1e5288 55%, #f26522 160%);
-                  transition: transform .65s ease-in-out; }
-    .ga-wrap.is-register .ga-overlay { transform: translateX(50%); }
-    .ga-panel { position: absolute; top: 0; width: 50%; height: 100%;
-                display: flex; flex-direction: column; align-items: center; justify-content: center;
-                text-align: center; padding: 0 40px; transition: transform .65s ease-in-out; }
-    .ga-panel-left  { transform: translateX(-20%); }
-    .ga-wrap.is-register .ga-panel-left  { transform: translateX(0); }
-    .ga-panel-right { right: 0; }
-    .ga-wrap.is-register .ga-panel-right { transform: translateX(20%); }
+    /* ---------- Pemisah "atau ... dengan email" ---------- */
+    .au-div { display: flex; align-items: center; gap: 12px; margin: 18px 0; font-size: 12px; line-height: 16px; color: #94a3b8; }
+    .au-div::before, .au-div::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; }
 
-    .ga-ghost { margin-top: 20px; padding: 11px 32px; border-radius: 999px; border: 2px solid #fff;
-                background: transparent; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
-                transition: all .25s; }
-    .ga-ghost:hover { background: #fff; color: #1e5288; transform: scale(1.05); }
+    /* ---------- Field ---------- */
+    .au-fields { display: flex; flex-direction: column; gap: 14px; }
+    .au-label  { display: block; font-size: 14px; line-height: 20px; font-weight: 700; color: #1e293b; }
+    .au-wrap   { position: relative; margin-top: 6px; }
+    .au-ico    { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #94a3b8; pointer-events: none; }
+    .au-card .au-input { display: block; width: 100%; height: 46px; padding: 0 16px 0 44px; margin: 0;
+                         border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; box-shadow: none;
+                         font-size: 14px; line-height: 20px; font-weight: 400; color: #1e293b; }
+    .au-card .au-input.has-eye { padding-right: 48px; }
+    .au-card .au-input::placeholder { color: #94a3b8; opacity: 1; }
+    .au-card .au-input:focus { outline: none; border-color: #f26522; box-shadow: 0 0 0 3px rgba(242,101,34,.18); }
+    .au-eye { position: absolute; top: 0; right: 0; bottom: 0; width: 46px; display: flex; align-items: center; justify-content: center;
+              border: 0; background: transparent; color: #94a3b8; font-size: 14px; cursor: pointer; transition: color .2s; }
+    .au-eye:hover { color: #475569; }
+    .au-err { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: #ef4444; }
 
-            /* Foto miring + shader di panel yang bergeser */
-    .ga-photo { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
-    .ga-photo-right { clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
-    .ga-photo-left  { clip-path: polygon(0 0, 84% 0, 100% 100%, 0 100%); }
-    .ga-photo-img { position: absolute; inset: 0; background-size: cover; background-position: center; }
-    .ga-photo-shade { position: absolute; inset: 0; }
-    .ga-photo-right .ga-photo-shade {
-        background: linear-gradient(135deg, rgba(19,57,97,.90) 0%, rgba(30,82,136,.68) 55%, rgba(242,101,34,.50) 130%); }
-    .ga-photo-left .ga-photo-shade {
-        background: linear-gradient(225deg, rgba(19,57,97,.90) 0%, rgba(30,82,136,.68) 55%, rgba(242,101,34,.50) 130%); }
-    .ga-panel > *:not(.ga-photo) { position: relative; z-index: 2; }
-    .ga-panel-right { padding-left: 56px; }
-    .ga-panel-left  { padding-right: 56px; }
-    @keyframes gaZoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+    /* ---------- Ingat saya / Lupa password ---------- */
+    .au-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+    .au-check { display: flex; align-items: center; gap: 8px; font-weight: 500; color: #334155; white-space: nowrap; cursor: pointer; }
+    .au-check input { margin: 0; accent-color: #f26522; }
+    .au-link { padding: 0; border: 0; background: none; font-size: inherit; line-height: inherit; font-weight: 700; color: #f26522;
+               text-decoration: none; white-space: nowrap; cursor: pointer; }
+    .au-link:hover { text-decoration: underline; }
 
-        /* ===== Background halaman: foto miring + shader ===== */
-    @keyframes gaZoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+    /* ---------- Tombol utama ---------- */
+    .au-btn { width: 100%; height: 48px; margin-top: 4px; border: 0; border-radius: 12px; background: #f26522; color: #fff;
+              font-size: 14px; line-height: 20px; font-weight: 700; cursor: pointer;
+              box-shadow: 0 10px 15px -3px rgba(249,115,22,.30), 0 4px 6px -4px rgba(249,115,22,.30);
+              transition: background .2s, transform .1s; }
+    .au-btn:hover  { background: #ea580c; }
+    .au-btn:active { transform: scale(.98); }
 
-    .ga-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-    .ga-bg-layer { position: absolute; inset: 0; transition: opacity .8s ease; }
+    /* ---------- Teks bawah ("Belum punya akun?") ---------- */
+    .au-foot { margin: 20px 0 0; text-align: center; font-size: 14px; line-height: 20px; color: #64748b; }
 
-    /* Login: dasar biru. Daftar: dasar oranye (berlawanan) */
-    .ga-bg-login    { background: linear-gradient(135deg, #0b2545 0%, #133961 55%, #1e5288 100%); opacity: 1; }
-    .ga-bg-register { background: linear-gradient(225deg, #7c2d12 0%, #c2410c 55%, #f26522 100%); opacity: 0; }
-    .ga-section.is-register .ga-bg-login    { opacity: 0; }
-    .ga-section.is-register .ga-bg-register { opacity: 1; }
+    /* ---------- Panel foto ---------- */
+    .au-img   { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .7s ease; opacity: 1; }
+    .au-img.off { opacity: 0; }
+    .au-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,.10) 0%, rgba(15,23,42,.05) 45%, rgba(15,23,42,.55) 100%); }
+    .au-over  { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                text-align: center; color: #fff; padding: 0 40px; }
+    .au-icon  { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+                font-size: 20px; background: rgba(255,255,255,.25); border: 1px solid rgba(255,255,255,.45); backdrop-filter: blur(6px); }
+    .au-over h2 { margin: 0; font-size: 30px; line-height: 36px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+    .au-over p  { font-size: 14px; margin: 8px auto 0; max-width: 300px; line-height: 1.6; color: rgba(255,255,255,.92); text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+    .au-ghost { margin-top: 24px; padding: 12px 32px; border-radius: 999px; font-weight: 700; font-size: 14px; line-height: 20px; color: #fff; cursor: pointer;
+                background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.75); backdrop-filter: blur(6px); transition: all .25s; }
+    .au-ghost:hover { background: #fff; color: #f26522; }
+    .au-pill  { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); white-space: nowrap; display: inline-flex; align-items: center; gap: 8px;
+                padding: 8px 16px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 600; color: #fff;
+                background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35); backdrop-filter: blur(8px); }
 
-    /* Foto dipotong miring, arahnya berlawanan */
-    .ga-bg-tilt { position: absolute; inset: 0; }
-    .ga-bg-login    .ga-bg-tilt { clip-path: polygon(34% 0, 100% 0, 100% 100%, 14% 100%); }
-    .ga-bg-register .ga-bg-tilt { clip-path: polygon(0 0, 66% 0, 86% 100%, 0 100%); }
+    /* =====================================================================
+       Laptop / tablet (>= 768px): 2 panel yang saling bergeser
+       ===================================================================== */
+    @media (min-width: 768px) {
+        /* Tinggi kartu TETAP, sama untuk Masuk & Daftar (tidak lagi loncat 660 -> 800) */
+        .au-card { height: 810px; }
 
-    .ga-bg-photo { position: absolute; inset: 0; background-size: cover; background-position: center;}
-    .ga-bg-shade { position: absolute; inset: 0; }
+        .au-card:not(.is-reg) .au-f-reg,
+        .au-card.is-reg       .au-f-login { display: flex; }   /* batalkan aturan HP */
 
-    /* Shader: warna berlawanan */
-    .ga-bg-login .ga-bg-shade {
-        background: linear-gradient(135deg, rgba(19,57,97,.80) 0%, rgba(30,82,136,.55) 60%, rgba(242,101,34,.45) 130%); }
-    .ga-bg-register .ga-bg-shade {
-        background: linear-gradient(225deg, rgba(194,65,12,.80) 0%, rgba(242,101,34,.55) 60%, rgba(19,57,97,.50) 130%); }
+        /* Header, tombol sosial & garis pemisah diawali dari atas -> posisinya identik di kedua form */
+        .au-form { position: absolute; top: 0; left: 0; width: 50%; height: 100%; padding: 32px 40px; overflow-y: auto;
+                   justify-content: flex-start; will-change: transform; backface-visibility: hidden; }
 
-            /* Biar animasi geser lebih halus (dikerjakan GPU) */
-    .ga-form, .ga-overlay-box, .ga-overlay, .ga-panel { will-change: transform; backface-visibility: hidden; }
-    .ga-bg-layer { will-change: opacity; }
+        /* Teks "Belum punya akun?" / "Sudah punya akun?" menempel di dasar kartu -> sejajar di kedua form */
+        .au-foot { margin-top: auto; padding-top: 16px; }
 
-    /* Hormati pengguna yang matikan animasi di perangkatnya */
-    @media (prefers-reduced-motion: reduce) {
-        .ga-form, .ga-overlay-box, .ga-overlay, .ga-panel, .ga-bg-layer { transition-duration: .01s !important; }
-        .ga-float, .ga-blob { animation: none !important; }
+        /* Login: aktif secara default */
+        .au-f-login { z-index: 2; opacity: 1; visibility: visible; transform: none;
+                      transition: transform .65s ease-in-out, opacity .65s ease-in-out, visibility 0s linear 0s; }
+        /* Daftar: tersembunyi dulu */
+        .au-f-reg   { z-index: 1; opacity: 0; visibility: hidden; transform: none;
+                      transition: transform .65s ease-in-out, opacity .65s ease-in-out, visibility 0s linear .65s; }
+
+        /* Mode daftar: login geser keluar ke kanan, daftar geser masuk ke sisi kanan */
+        .au-card.is-reg .au-f-login { transform: translateX(100%); opacity: 0; visibility: hidden;
+                                      transition: transform .65s ease-in-out, opacity .65s ease-in-out, visibility 0s linear .65s; }
+        .au-card.is-reg .au-f-reg   { transform: translateX(100%); opacity: 1; visibility: visible; z-index: 5;
+                                      transition: transform .65s ease-in-out, opacity .65s ease-in-out, visibility 0s linear 0s; }
+
+        /* Foto: di kanan saat login, geser ke kiri saat daftar */
+        .au-photo { display: block; position: absolute; top: 0; left: 50%; width: 50%; height: 100%; overflow: hidden;
+                    z-index: 10; transition: transform .65s ease-in-out; will-change: transform; }
+        .au-card.is-reg .au-photo { transform: translateX(-100%); }
     }
 
-    /* Tab khusus HP */
-    .ga-tabs { display: none; }
+    /* Tablet sempit: kolom form lebih sempit, subjudul bisa jadi 3 baris -> sediakan ruang */
+    @media (min-width: 768px) and (max-width: 1023px) {
+        .au-card { height: 850px; }
+        .au-sub  { min-height: calc(1.6em * 3); }
+    }
 
-    @media (max-width: 767px) {
-        .ga-wrap { min-height: auto; border-radius: 24px; }
-        .ga-overlay-box { display: none; }
-        .ga-form { position: static; width: 100%; height: auto; display: none;
-                   transform: none !important; opacity: 1 !important; visibility: visible !important;
-                   padding: 28px 20px; }
-        .ga-wrap:not(.is-register) .ga-login    { display: flex; }
-        .ga-wrap.is-register .ga-register       { display: flex; }
-        .ga-tabs { display: flex; gap: 6px; padding: 8px; background: #f1f5f9; }
-        .ga-tabs button { flex: 1; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 14px; color: #64748b; }
-        .ga-tabs button.on { background: #fff; color: #1e5288; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    @media (prefers-reduced-motion: reduce) {
+        .au-card, .au-form, .au-photo { transition-duration: .01s !important; }
     }
 </style>
 
-<section class="ga-section relative overflow-hidden pt-28 pb-14"
-         :class="{ 'is-register': mode === 'register' }"
+<section class="relative min-h-screen overflow-hidden pt-28 pb-14"
          x-data="{
             mode: '{{ $mode }}',
             showLogin: false,
@@ -154,195 +186,191 @@
             }
          }">
 
-    {{-- BACKGROUND: foto miring + shader --}}
-    <div class="ga-bg">
-        <div class="ga-bg-layer ga-bg-login">
-            <div class="ga-bg-tilt">
-                <div class="ga-bg-photo" style="background-image:url('{{ $bgLogin }}');"></div>
-                <div class="ga-bg-shade"></div>
-            </div>
-        </div>
-        <div class="ga-bg-layer ga-bg-register">
-            <div class="ga-bg-tilt">
-                <div class="ga-bg-photo" style="background-image:url('{{ $bgRegister }}');"></div>
-                <div class="ga-bg-shade"></div>
-            </div>
-        </div>
+    <div class="absolute inset-0 z-0" aria-hidden="true">
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('{{ $bg }}'); filter: blur(16px); transform: scale(1.12);"></div>
+        <div class="absolute inset-0 bg-white/25"></div>
     </div>
 
-    <div class="relative z-10 max-w-4xl mx-auto px-4 ga-rise">
+    <div class="relative z-10 max-w-5xl mx-auto px-4">
+        <div class="au-card {{ $mode === 'register' ? 'is-reg' : '' }}" :class="{ 'is-reg': mode === 'register' }">
 
-        <div class="ga-wrap" :class="{ 'is-register': mode === 'register' }">
+            {{-- ================= FORM LOGIN ================= --}}
+            <div class="au-form au-f-login" :inert="mode !== 'login'">
+                <a href="{{ route('home') }}" class="au-back">
+                    <i class="fa-solid fa-arrow-left text-xs"></i> Kembali ke Beranda
+                </a>
 
-            {{-- Tab (cuma muncul di HP) --}}
-            <div class="ga-tabs">
-                <button type="button" @click="setMode('login')" :class="{ 'on': mode === 'login' }">Login</button>
-                <button type="button" @click="setMode('register')" :class="{ 'on': mode === 'register' }">Daftar</button>
-            </div>
+                <h1 class="au-title">Masuk</h1>
+                <p class="au-sub">Selamat datang kembali! Masuk untuk mulai merencanakan petualanganmu di Bali.</p>
 
-            {{-- ============ FORM LOGIN ============ --}}
-            <div class="ga-form ga-login" :inert="mode !== 'login'">
-                <form method="POST" action="{{ route('login') }}" class="ga-inner space-y-4">
+                @if (session('status'))
+                    <p class="au-status">{{ session('status') }}</p>
+                @endif
+
+                <div class="au-soswrap">
+                    <a href="{{ $urlGoogle ?? '#' }}" {!! $attrG !!} class="au-sos {{ $urlGoogle ? '' : 'off' }}">
+                        {!! $gSvg !!}<span>Google</span>
+                    </a>
+                    <a href="{{ $urlFacebook ?? '#' }}" {!! $attrF !!} class="au-sos {{ $urlFacebook ? '' : 'off' }}">
+                        <i class="fa-brands fa-facebook" style="color:#1877F2"></i><span>Facebook</span>
+                    </a>
+                </div>
+
+                <div class="au-div">atau masuk dengan email</div>
+
+                <form method="POST" action="{{ route('login') }}" class="au-fields">
                     @csrf
                     <input type="hidden" name="form" value="login">
-                    
 
                     <div>
-                        <h1 class="text-2xl font-extrabold text-slate-900">Masuk</h1>
-                        <p class="text-sm text-slate-500 mt-1">Selamat datang kembali!</p>
-                    </div>
-
-                    @if (session('status'))
-                        <p class="text-sm text-green-600">{{ session('status') }}</p>
-                    @endif
-
-            
-
-                    <div>
-                        <label for="login-email" class="text-sm font-semibold text-slate-700">Email</label>
-                        <input id="login-email" type="text" name="email" required autocomplete="username"
-                               value="{{ $loginErr ? old('email') : '' }}"
-                               class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-brand-blue focus:ring-brand-blue">
-                        @if($loginErr)
-                            @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        @endif
+                        <label for="login-email" class="au-label">Alamat Email</label>
+                        <div class="au-wrap">
+                            <i class="fa-regular fa-envelope au-ico"></i>
+                            <input id="login-email" type="text" name="email" required autocomplete="username" placeholder="nama@email.com"
+                                   value="{{ $loginErr ? old('email') : '' }}" class="au-input">
+                        </div>
+                        @if($loginErr) @error('email') <p class="au-err">{{ $message }}</p> @enderror @endif
                     </div>
 
                     <div>
-                        <label for="login-password" class="text-sm font-semibold text-slate-700">Password</label>
-                        <div class="relative mt-1">
-                            <input id="login-password" :type="showLogin ? 'text' : 'password'" name="password" required autocomplete="current-password"
-                                   class="w-full rounded-xl border border-slate-200 px-4 py-3 pr-12 text-sm focus:border-brand-blue focus:ring-brand-blue">
-                            <button type="button" @click="showLogin = !showLogin"
-                                    class="absolute inset-y-0 right-0 px-4 text-slate-400 hover:text-slate-600">
-                                <i :class="showLogin ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+                        <label for="login-password" class="au-label">Password</label>
+                        <div class="au-wrap">
+                            <i class="fa-solid fa-lock au-ico"></i>
+                            <input id="login-password" :type="showLogin ? 'text' : 'password'" name="password" required autocomplete="current-password" class="au-input has-eye">
+                            <button type="button" @click="showLogin = !showLogin" class="au-eye" aria-label="Tampilkan password">
+                                <i :class="showLogin ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
                             </button>
                         </div>
-                        @if($loginErr)
-                            @error('password') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        @endif
+                        @if($loginErr) @error('password') <p class="au-err">{{ $message }}</p> @enderror @endif
                     </div>
 
-                    <div class="flex items-center justify-between text-sm">
-                        <label class="flex items-center gap-2 text-slate-600">
-                            <input type="checkbox" name="remember" class="rounded border-slate-300 text-brand-blue focus:ring-brand-blue">
+                    <div class="au-row">
+                        <label class="au-check">
+                            <input type="checkbox" name="remember">
                             Ingat saya
                         </label>
                         @if (Route::has('password.request'))
-                            <a href="{{ route('password.request') }}"
-                               class="text-brand-blue hover:underline">Lupa password?</a>
+                            <a href="{{ route('password.request') }}" class="au-link">Lupa password?</a>
                         @endif
                     </div>
 
-                    <button type="submit"
-        class="w-full py-3 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold shadow-lg transition-all active:scale-95">
-    Masuk
-</button>
-
-                    
+                    <button type="submit" class="au-btn">Masuk ke Akun</button>
                 </form>
+
+                <p class="au-foot">
+                    Belum punya akun?
+                    <button type="button" @click="setMode('register')" class="au-link">Daftar gratis</button>
+                </p>
             </div>
 
-            {{-- ============ FORM DAFTAR ============ --}}
-            <div class="ga-form ga-register" :inert="mode !== 'register'">
-                <form method="POST" action="{{ route('register') }}" class="ga-inner space-y-4">
+            {{-- ================= FORM DAFTAR ================= --}}
+            <div class="au-form au-f-reg" :inert="mode !== 'register'">
+                <a href="{{ route('home') }}" class="au-back">
+                    <i class="fa-solid fa-arrow-left text-xs"></i> Kembali ke Beranda
+                </a>
+
+                <h1 class="au-title">Buat Akun</h1>
+                <p class="au-sub">Gratis, langsung bisa booking tour bareng guide lokal.</p>
+
+                <div class="au-soswrap">
+                    <a href="{{ $urlGoogle ?? '#' }}" {!! $attrG !!} class="au-sos {{ $urlGoogle ? '' : 'off' }}">
+                        {!! $gSvg !!}<span>Google</span>
+                    </a>
+                    <a href="{{ $urlFacebook ?? '#' }}" {!! $attrF !!} class="au-sos {{ $urlFacebook ? '' : 'off' }}">
+                        <i class="fa-brands fa-facebook" style="color:#1877F2"></i><span>Facebook</span>
+                    </a>
+                </div>
+
+                <div class="au-div">atau daftar dengan email</div>
+
+                <form method="POST" action="{{ route('register') }}" class="au-fields">
                     @csrf
                     <input type="hidden" name="form" value="register">
 
                     <div>
-                        <h1 class="text-2xl font-extrabold text-slate-900">Buat Akun</h1>
-                        <p class="text-sm text-slate-500 mt-1">Gratis, langsung bisa booking tour.</p>
+                        <label for="reg-name" class="au-label">Nama</label>
+                        <div class="au-wrap">
+                            <i class="fa-regular fa-user au-ico"></i>
+                            <input id="reg-name" type="text" name="name" required autocomplete="name" placeholder="Nama lengkap"
+                                   value="{{ $regErr ? old('name') : '' }}" class="au-input">
+                        </div>
+                        @if($regErr) @error('name') <p class="au-err">{{ $message }}</p> @enderror @endif
                     </div>
 
                     <div>
-                        <label for="reg-name" class="text-sm font-semibold text-slate-700">Nama</label>
-                        <input id="reg-name" type="text" name="name" required autocomplete="name"
-                               value="{{ $regErr ? old('name') : '' }}"
-                               class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-brand-blue focus:ring-brand-blue">
-                        @if($regErr)
-                            @error('name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        @endif
+                        <label for="reg-email" class="au-label">Alamat Email</label>
+                        <div class="au-wrap">
+                            <i class="fa-regular fa-envelope au-ico"></i>
+                            <input id="reg-email" type="email" name="email" required autocomplete="username" placeholder="nama@email.com"
+                                   value="{{ $regErr ? old('email') : '' }}" class="au-input">
+                        </div>
+                        @if($regErr) @error('email') <p class="au-err">{{ $message }}</p> @enderror @endif
                     </div>
 
                     <div>
-                        <label for="reg-email" class="text-sm font-semibold text-slate-700">Email</label>
-                        <input id="reg-email" type="email" name="email" required autocomplete="username"
-                               value="{{ $regErr ? old('email') : '' }}"
-                               class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-brand-blue focus:ring-brand-blue">
-                        @if($regErr)
-                            @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        @endif
-                    </div>
-
-                    <div>
-                        <label for="reg-password" class="text-sm font-semibold text-slate-700">Password</label>
-                        <div class="relative mt-1">
-                            <input id="reg-password" :type="showReg ? 'text' : 'password'" name="password" required autocomplete="new-password"
-                                   class="w-full rounded-xl border border-slate-200 px-4 py-3 pr-12 text-sm focus:border-brand-blue focus:ring-brand-blue">
-                            <button type="button" @click="showReg = !showReg"
-                                    class="absolute inset-y-0 right-0 px-4 text-slate-400 hover:text-slate-600">
-                                <i :class="showReg ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+                        <label for="reg-password" class="au-label">Password</label>
+                        <div class="au-wrap">
+                            <i class="fa-solid fa-lock au-ico"></i>
+                            <input id="reg-password" :type="showReg ? 'text' : 'password'" name="password" required autocomplete="new-password" placeholder="Minimal 8 karakter" class="au-input has-eye">
+                            <button type="button" @click="showReg = !showReg" class="au-eye" aria-label="Tampilkan password">
+                                <i :class="showReg ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
                             </button>
                         </div>
-                        @if($regErr)
-                            @error('password') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                        @endif
-                        <p class="text-[11px] text-slate-400 mt-1">Minimal 8 karakter.</p>
+                        @if($regErr) @error('password') <p class="au-err">{{ $message }}</p> @enderror @endif
                     </div>
 
                     <div>
-                        <label for="reg-password2" class="text-sm font-semibold text-slate-700">Ulangi Password</label>
-                        <input id="reg-password2" :type="showReg ? 'text' : 'password'" name="password_confirmation" required autocomplete="new-password"
-                               class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-brand-blue focus:ring-brand-blue">
+                        <label for="reg-password2" class="au-label">Ulangi Password</label>
+                        <div class="au-wrap">
+                            <i class="fa-solid fa-lock au-ico"></i>
+                            <input id="reg-password2" :type="showReg ? 'text' : 'password'" name="password_confirmation" required autocomplete="new-password" class="au-input has-eye">
+                            <button type="button" @click="showReg = !showReg" class="au-eye" aria-label="Tampilkan password">
+                                <i :class="showReg ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <button type="submit"
-                            class="w-full py-3 rounded-xl bg-brand-orange hover:bg-orange-600 text-white font-bold shadow-lg transition-all active:scale-95">
-                        Daftar Sekarang
-                    </button>
+                    <button type="submit" class="au-btn">Daftar Sekarang</button>
                 </form>
+
+                <p class="au-foot">
+                    Sudah punya akun?
+                    <button type="button" @click="setMode('login')" class="au-link">Masuk</button>
+                </p>
             </div>
 
-            {{-- ============ PANEL YANG BERGESER ============ --}}
-<div class="ga-overlay-box">
-    <div class="ga-overlay">
+            {{-- ================= PANEL FOTO (bergeser) ================= --}}
+            <div class="au-photo">
+                <img src="{{ asset('images/hero.jpg') }}" alt="" class="au-img" :class="{ 'off': mode !== 'login' }">
+                <img src="{{ asset('images/tours/uluwatu.jpg') }}" alt="" class="au-img off" :class="{ 'off': mode !== 'register' }">
+                <div class="au-shade"></div>
 
-        {{-- Panel kiri (kelihatan saat mode Daftar) --}}
-        <div class="ga-panel ga-panel-left">
-            <div class="ga-photo ga-photo-left">
-                <div class="ga-photo-img" style="background-image:url('{{ asset('images/tours/uluwatu.jpg') }}');"></div>
-                <div class="ga-photo-shade"></div>
+                <div class="au-over">
+                    <div class="au-icon"><i class="fa-solid" :class="mode === 'login' ? 'fa-compass' : 'fa-right-to-bracket'"></i></div>
+
+                    <div x-show="mode === 'login'">
+                        <h2>Halo, Traveler!</h2>
+                        <p>Daftar gratis dan mulai jelajahi Bali bersama pemandu lokal berlisensi dan terpercaya.</p>
+                        <button type="button" class="au-ghost" @click="setMode('register')">Daftar Akun Baru</button>
+                    </div>
+
+                    <div x-show="mode === 'register'" x-cloak>
+                        <h2>Sudah punya akun?</h2>
+                        <p>Masuk dan lanjutkan booking tour favoritmu bersama guide lokal.</p>
+                        <button type="button" class="au-ghost" @click="setMode('login')">Masuk ke Akun</button>
+                    </div>
+                </div>
+
+                @if($jmlGuide > 0)
+                    <div class="au-pill">
+                        @if($ratingGuide > 0)
+                            <i class="fa-solid fa-star" style="color:#fcd34d"></i> {{ number_format($ratingGuide, 1) }}/5 <span style="opacity:.6">&bull;</span>
+                        @endif
+                        {{ $jmlGuide }} Guide Lokal Berlisensi
+                    </div>
+                @endif
             </div>
-            <div class="ga-float w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center text-3xl mb-5">
-                <i class="fa-solid fa-right-to-bracket"></i>
-            </div>
-            <h2 class="text-2xl font-extrabold">Sudah punya akun?</h2>
-            <p class="text-sm text-blue-100 mt-2">Masuk dan lanjutkan booking tour favoritmu bareng guide lokal.</p>
-            <button type="button" class="ga-ghost" @click="setMode('login')">Login</button>
         </div>
-
-        {{-- Panel kanan (kelihatan saat mode Login) --}}
-        <div class="ga-panel ga-panel-right">
-            <div class="ga-photo ga-photo-right">
-                <div class="ga-photo-img" style="background-image:url('{{ asset('images/hero.jpg') }}');"></div>
-                <div class="ga-photo-shade"></div>
-            </div>
-            <div class="ga-float w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center text-3xl mb-5">
-                <i class="fa-solid fa-compass"></i>
-            </div>
-            <h2 class="text-2xl font-extrabold">Halo, Traveler!</h2>
-            <p class="text-sm text-blue-100 mt-2">Daftar gratis dan mulai jelajahi Bali bareng guide lokal bersertifikat.</p>
-            <button type="button" class="ga-ghost" @click="setMode('register')">Daftar</button>
-        </div>
-
-    </div>
-</div>
-
-        </div>
-
-        <p class="text-center mt-6 text-sm">
-            <a href="{{ route('home') }}" class="text-white/80 hover:text-white">&larr; Kembali ke beranda</a>
-        </p>
     </div>
 </section>
 @endsection
