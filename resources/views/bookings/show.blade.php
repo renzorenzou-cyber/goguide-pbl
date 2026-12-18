@@ -114,16 +114,51 @@
                         <p class="text-sm font-semibold">{{ $booking->batas_bayar->translatedFormat('d M Y H:i') }}</p>
                         <p class="text-xs font-bold text-amber-700" id="hitung-mundur" data-batas="{{ $booking->batas_bayar->toIso8601String() }}"></p>
 
-                        <form method="POST" action="{{ route('bookings.simulate', $booking->id_booking) }}" class="mt-4 space-y-2">
+                                                <form method="POST" action="{{ route('bookings.simulate', $booking->id_booking) }}" enctype="multipart/form-data"
+                              id="form-bayar" data-tagihan="{{ (int) $booking->total_bayar }}" class="mt-4 space-y-3" novalidate>
                             @csrf
                             <label for="nominal_dibayar" class="text-xs font-semibold text-slate-600">Nominal yang kamu bayarkan (Rp)</label>
                             <input id="nominal_dibayar" name="nominal_dibayar" type="number" inputmode="numeric" min="1" step="1" required
                                    value="{{ old('nominal_dibayar') }}" placeholder="Contoh: {{ $booking->total_bayar }}"
                                    class="block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20">
-                            @error('nominal_dibayar')
-                                <p class="text-xs text-red-600">{{ $message }}</p>
-                            @enderror
-                            <button class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-darkBlue text-white font-bold text-sm">Saya sudah bayar</button>
+
+                            <div id="alert-nominal" class="{{ $errors->has('nominal_dibayar') ? '' : 'hidden' }} rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                                <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Nominal tidak sesuai!</p>
+                                <p id="alert-nominal-isi" class="mt-0.5">{{ $errors->first('nominal_dibayar') }}</p>
+                            </div>
+
+                            <div class="rounded-xl border border-dashed border-blue-300 bg-blue-50/60 p-3">
+                                <p class="text-xs font-semibold text-slate-700"><i class="fa-regular fa-image mr-1"></i> Upload bukti pembayaran <span class="text-red-600">*</span></p>
+                                <input id="bukti_bayar" name="bukti_bayar" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+
+                                <label for="bukti_bayar" id="bukti-kosong"
+                                       class="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-3 text-xs font-semibold text-brand-blue hover:bg-blue-50">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i> Pilih foto bukti transfer
+                                </label>
+
+                                <div id="bukti-terpilih" class="mt-2 hidden items-center gap-3">
+                                    <img id="bukti-thumb" alt="Pratinjau bukti transfer" class="h-14 w-14 rounded-lg border border-slate-200 object-cover">
+                                    <div class="min-w-0 flex-1">
+                                        <p id="bukti-nama" class="truncate text-xs font-semibold text-slate-800"></p>
+                                        <p id="bukti-ukuran" class="text-[11px] text-slate-500"></p>
+                                        <div class="mt-1 flex items-center gap-2">
+                                            <span class="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Terpilih</span>
+                                            <label for="bukti_bayar" class="cursor-pointer rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">Ganti foto</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p id="bukti-error" class="mt-2 hidden text-xs text-red-600"></p>
+                                @error('bukti_bayar')
+                                    <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                                <p class="mt-2 text-[11px] text-slate-500">Wajib diunggah. JPG, PNG, atau WebP, maksimal 2 MB.</p>
+                            </div>
+
+                            <button id="tombol-bayar" type="submit" disabled
+                                    class="w-full rounded-xl bg-brand-blue py-3 text-sm font-bold text-white hover:bg-brand-darkBlue disabled:cursor-not-allowed disabled:opacity-50">
+                                Saya sudah bayar
+                            </button>
                         </form>
                         <p class="mt-2 text-[11px] text-slate-500">Admin akan memeriksa nominal dan pembayaranmu sebelum booking dikonfirmasi.</p>
                     </div>
@@ -190,6 +225,69 @@
                     setTimeout(() => salin.textContent = 'Salin', 1500);
                 });
             });
+        }
+
+                // Validasi nominal + bukti transfer sebelum tombol bayar aktif
+        const formBayar = document.getElementById('form-bayar');
+        if (formBayar) {
+            const tagihan = Number(formBayar.dataset.tagihan);
+            const inputNominal = document.getElementById('nominal_dibayar');
+            const inputBukti = document.getElementById('bukti_bayar');
+            const tombol = document.getElementById('tombol-bayar');
+            const alertBox = document.getElementById('alert-nominal');
+            const alertIsi = document.getElementById('alert-nominal-isi');
+            const buktiKosong = document.getElementById('bukti-kosong');
+            const buktiTerpilih = document.getElementById('bukti-terpilih');
+            const buktiError = document.getElementById('bukti-error');
+            const rp = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
+            const MAKS = 2 * 1024 * 1024;
+
+            const cek = () => {
+                const raw = inputNominal.value.trim();
+                const nominal = raw === '' ? null : Number(raw);
+                const sama = nominal === tagihan;
+
+                if (nominal !== null && !sama) {
+                    const selisih = tagihan - nominal;
+                    alertIsi.textContent = 'Tagihan Anda adalah ' + rp(tagihan) + '. ' + (selisih > 0 ? 'Kurang ' : 'Lebih ') + rp(Math.abs(selisih)) + '.';
+                    alertBox.classList.remove('hidden');
+                } else {
+                    alertBox.classList.add('hidden');
+                }
+
+                tombol.disabled = !(sama && inputBukti.files.length === 1);
+            };
+
+            inputNominal.addEventListener('input', cek);
+
+            inputBukti.addEventListener('change', () => {
+                buktiError.classList.add('hidden');
+                const f = inputBukti.files[0];
+
+                if (!f) {
+                    buktiTerpilih.classList.add('hidden'); buktiTerpilih.classList.remove('flex');
+                    buktiKosong.classList.remove('hidden');
+                    return cek();
+                }
+                if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > MAKS) {
+                    buktiError.textContent = f.size > MAKS ? 'Ukuran foto maksimal 2 MB.' : 'Format harus JPG, PNG, atau WebP.';
+                    buktiError.classList.remove('hidden');
+                    inputBukti.value = '';
+                    buktiTerpilih.classList.add('hidden'); buktiTerpilih.classList.remove('flex');
+                    buktiKosong.classList.remove('hidden');
+                    return cek();
+                }
+
+                document.getElementById('bukti-thumb').src = URL.createObjectURL(f);
+                document.getElementById('bukti-nama').textContent = f.name;
+                document.getElementById('bukti-ukuran').textContent = '(' + (f.size / 1048576).toFixed(1) + ' MB)';
+                buktiKosong.classList.add('hidden');
+                buktiTerpilih.classList.remove('hidden'); buktiTerpilih.classList.add('flex');
+                cek();
+            });
+
+            formBayar.addEventListener('submit', (e) => { if (tombol.disabled) e.preventDefault(); });
+            cek();
         }
 
         const el = document.getElementById('hitung-mundur');

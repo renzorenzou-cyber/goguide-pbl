@@ -62,12 +62,17 @@
                                         @if ($b->tanggal_bayar)
                                         <p class="text-xs text-slate-500">Dibayar {{ $b->tanggal_bayar->format('d M H:i') }} &middot; {{ $b->metode_pembayaran }}</p>
                                         @if ($b->nominal_dibayar !== null)
-                                            @php $selisih = (int) $b->total_bayar - (int) $b->nominal_dibayar; @endphp
-                                            <p class="text-xs {{ $selisih === 0 ? 'text-emerald-700' : 'font-bold text-red-600' }}">
-                                                Nominal dilaporkan Rp {{ number_format($b->nominal_dibayar, 0, ',', '.') }}
-                                                @if ($selisih !== 0) (selisih Rp {{ number_format(abs($selisih), 0, ',', '.') }}) @endif
-                                            </p>
-                                        @endif
+                                        @php $selisih = (int) $b->total_bayar - (int) $b->nominal_dibayar; @endphp
+                                        <p class="text-xs {{ $selisih === 0 ? 'text-emerald-700' : 'font-bold text-red-600' }}">
+                                            Nominal dilaporkan Rp {{ number_format($b->nominal_dibayar, 0, ',', '.') }}
+                                            @if ($selisih !== 0) (selisih Rp {{ number_format(abs($selisih), 0, ',', '.') }}) @endif
+                                        </p>
+                                    @endif
+                                    @if ($b->bukti_bayar)
+                                        <a href="{{ route('bukti-bayar.show', $b->id_booking) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-brand-blue underline">
+                                            <i class="fa-regular fa-image mr-1"></i>Lihat bukti transfer
+                                        </a>
+                                    @endif
                                     @elseif ($b->status === 'belum_bayar')
                                         <p class="text-xs text-slate-500">Menunggu pembayaran QRIS</p>
                                     @endif

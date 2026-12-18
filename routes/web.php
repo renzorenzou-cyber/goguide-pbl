@@ -38,6 +38,7 @@ Route::post('/daftar-guide', [GuideRegistrasiController::class, 'store'])->middl
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/bukti-fee/{id}', [\App\Http\Controllers\BuktiFeeController::class, 'show'])->name('bukti-fee.show');
+    Route::get('/bukti-bayar/{id}', [\App\Http\Controllers\BuktiBayarController::class, 'show'])->name('bukti-bayar.show');   // <-- BARU
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

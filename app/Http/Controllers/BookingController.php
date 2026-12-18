@@ -210,12 +210,25 @@ class BookingController extends Controller
     {
         $this->pastikanPemilik($request, $booking);
 
+        $tagihan = (int) $booking->total_bayar;
+
         $data = $request->validate([
-            'nominal_dibayar' => ['required', 'integer', 'min:1', 'max:1000000000'],
+            'nominal_dibayar' => ['bail', 'required', 'integer', 'min:1', function ($attribute, $value, $fail) use ($tagihan) {
+                if ((int) $value !== $tagihan) {
+                    $selisih = $tagihan - (int) $value;
+                    $fail('Tagihan Anda adalah Rp' . number_format($tagihan, 0, ',', '.') . '. '
+                        . ($selisih > 0 ? 'Kurang' : 'Lebih') . ' Rp' . number_format(abs($selisih), 0, ',', '.') . '.');
+                }
+            }],
+            'bukti_bayar' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'nominal_dibayar.required' => 'Isi nominal yang kamu bayarkan lewat QRIS.',
             'nominal_dibayar.integer'  => 'Nominal berupa angka bulat tanpa titik atau koma, misalnya 900000.',
             'nominal_dibayar.min'      => 'Nominal minimal Rp1.',
+            'bukti_bayar.required'     => 'Unggah bukti transfer terlebih dahulu.',
+            'bukti_bayar.mimes'        => 'Bukti transfer harus berformat JPG, PNG, atau WebP.',
+            'bukti_bayar.max'          => 'Ukuran bukti transfer maksimal 2 MB.',
+            'bukti_bayar.uploaded'     => 'Bukti transfer gagal diunggah. Coba pilih ulang fotonya.',
         ]);
 
         if ($booking->status !== 'belum_bayar') {
@@ -226,32 +239,27 @@ class BookingController extends Controller
             return back()->with('error', 'Batas waktu pembayaran sudah lewat, booking dibatalkan.');
         }
 
-        $nominal = (int) $data['nominal_dibayar'];
+        $path = $request->file('bukti_bayar')->store('bukti-bayar');   // privat, hanya admin dan pemilik booking
 
         $booking->update([
             'status'               => 'sudah_bayar',
             'tanggal_bayar'        => now(),
-            'nominal_dibayar'      => $nominal,
+            'nominal_dibayar'      => $tagihan,
+            'bukti_bayar'          => $path,
             'metode_pembayaran'    => 'QRIS',
             'id_transaksi_gateway' => null,
         ]);
 
-        $rp      = 'Rp' . number_format($booking->total_bayar, 0, ',', '.');
-        $rpBayar = 'Rp' . number_format($nominal, 0, ',', '.');
-        $sama    = $nominal === (int) $booking->total_bayar;
+        $rp = 'Rp' . number_format($tagihan, 0, ',', '.');
 
         $this->notif($request->user()->id, $booking, 'pembayaran_diterima', 'Pembayaran tercatat',
-            "Pembayaran {$rpBayar} untuk {$booking->kode_booking} tercatat. Menunggu verifikasi admin."
-            . ($sama ? '' : " Nominal berbeda dari tagihan {$rp}, admin akan memeriksanya."));
+            "Pembayaran {$rp} untuk {$booking->kode_booking} tercatat beserta bukti transfer. Menunggu verifikasi admin.");
 
         $this->notifAdmin($booking, 'pembayaran_diterima', 'Pembayaran perlu diverifikasi',
-            "Booking {$booking->kode_booking}: wisatawan melaporkan membayar {$rpBayar} (tagihan {$rp}). Silakan verifikasi."
-            . ($sama ? '' : ' Nominal TIDAK sama dengan tagihan.'));
+            "Booking {$booking->kode_booking}: wisatawan membayar {$rp} dan mengunggah bukti transfer. Silakan verifikasi.");
 
         return redirect()->route('bookings.show', $booking->id_booking)
-            ->with($sama ? 'success' : 'error', $sama
-                ? 'Pembayaran tercatat. Admin akan memverifikasinya.'
-                : 'Pembayaran tercatat, tetapi nominalnya berbeda dari tagihan. Admin akan memeriksanya dan bisa menolak pembayaran.');
+            ->with('success', 'Pembayaran tercatat. Admin akan memverifikasinya.');
     }
 
     /* ===================== Pembatalan ===================== */
