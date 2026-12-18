@@ -17,6 +17,7 @@ class Guide extends Model
     protected $casts = [
         'rating' => 'decimal:2',
         'jadwal_otomatis' => 'boolean',
+        'tanggal_persetujuan' => 'datetime',
     ];
 
     /** Guide yang sudah diverifikasi admin dan akunnya aktif (boleh dipesan). */
